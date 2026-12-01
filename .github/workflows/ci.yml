@@ -67,7 +67,7 @@ jobs:
         shell: pwsh
         run: ./scripts/plan-offline.ps1
       - name: Reglas de seguridad sobre el plan (policy as code)
-        run: node --test tests/
+        run: node --test "tests/*.test.mjs"
 
   localstack:
     name: Integración en AWS local (LocalStack)

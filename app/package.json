@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/**/*.test.mjs\"",
     "simular": "node simulacion/simular-flujo.mjs",
     "pico": "node simulacion/pico-soat.mjs",
     "costos": "node simulacion/estimar-costos.mjs"

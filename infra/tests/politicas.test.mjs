@@ -1,7 +1,7 @@
 // Archivo: infra/tests/politicas.test.mjs
 // "Policy as code": reglas de seguridad y gobierno verificadas sobre el plan de
 // Terraform en JSON (generado por scripts/plan-offline.ps1, sin conectarse a AWS).
-// Uso: node --test infra/tests/   (requiere infra/.offline/plan.json)
+// Uso: node --test "infra/tests/*.test.mjs"   (requiere infra/.offline/plan.json)
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

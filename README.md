@@ -72,7 +72,7 @@ cd infra/modules/serverless; terraform init; terraform test
 ```
 
 ```powershell
-cd infra; ./scripts/plan-offline.ps1; node --test tests/
+cd infra; ./scripts/plan-offline.ps1; node --test "tests/*.test.mjs"
 ```
 
 ```powershell

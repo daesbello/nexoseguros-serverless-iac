@@ -5,7 +5,7 @@ No se crearon recursos en una cuenta real de AWS. La evidencia tiene **seis nive
 | Nivel | Comando | Qué demuestra | Resultado | Evidencia |
 |---|---|---|---|---|
 | 1. Validación estática | `terraform fmt -check -recursive` y `terraform validate`; `./infra/scripts/plan-offline.ps1` | Sintaxis, tipos y dependencias entre los módulos `network`, `security` y `serverless` | Válido; plan de **70 recursos** | `01-terraform-validate.txt`, `02-terraform-plan-offline-completo.txt` |
-| 2. Infraestructura | `terraform test` (en `infra/modules/serverless`) y `node --test infra/tests/` | Reglas de la configuración y *policy as code* sobre el plan JSON | **12/12** y **13/13** | `09-terraform-test.txt`, `10-politicas-plan.txt` |
+| 2. Infraestructura | `terraform test` (en `infra/modules/serverless`) y `node --test "infra/tests/*.test.mjs"` | Reglas de la configuración y *policy as code* sobre el plan JSON | **12/12** y **13/13** | `09-terraform-test.txt`, `10-politicas-plan.txt` |
 | 3. Pruebas unitarias | `cd app; npm test` | Lógica de las Lambdas | **34/34** | `03-pruebas-node.txt` |
 | 4. Simulación en memoria | `cd app; npm run simular` | Flujo completo con 3 aseguradoras simuladas | **12/12** | `04-simulacion-flujo.txt`, `logs-simulacion.jsonl` |
 | 5. AWS local | `./localstack/ejecutar-localstack.ps1` | Lambdas reales sobre SQS, DynamoDB, EventBridge, Secrets Manager y CloudWatch Logs | **31 recursos, 14/14** | `06-localstack-e2e.txt`, `07-localstack-terraform-apply.txt` |
