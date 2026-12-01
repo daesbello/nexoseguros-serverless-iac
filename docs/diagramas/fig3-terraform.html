@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+.v{width:1600px;height:630px;box-sizing:border-box;border:1px solid #1f2937;border-radius:8px;overflow:hidden;background:#0c0c0c;font-family:Consolas,'Cascadia Mono',monospace}
+.b{background:#1f2937;color:#e5e7eb;font:13px 'Segoe UI',sans-serif;padding:7px 12px}
+pre{margin:0;padding:12px 14px;color:#d4d4d4;font-size:13.5px;line-height:1.32;white-space:pre}
+.ps{color:#facc15}.ok{color:#4ade80;font-weight:bold}
+</style></head><body><div class="v"><div class="b">Windows PowerShell — terraform fmt / validate / plan (offline)</div><pre><span class="ps">PS C:\nexoseguros-iac> terraform version</span>
+Terraform v1.17.2
+on windows_amd64
+
+
+<span class="ps">PS C:\nexoseguros-iac> terraform fmt -check -recursive</span>
+(sin salida: todos los archivos cumplen el formato canónico, exit code 0)
+
+<span class="ps">PS C:\nexoseguros-iac\environments\dev> terraform validate</span>
+<span class="ok">Success! The configuration is valid.</span>
+
+<span class="ps">PS C:\nexoseguros-iac> .\scripts\plan-offline.ps1   # backend local + proveedor sin credenciales reales</span>
+Initializing provider plugins...
+- Using previously-installed hashicorp/aws v5.100.0
+- Using previously-installed hashicorp/archive v2.8.1
+Terraform will perform the following actions:   (70 recursos; resumen por tipo)
+ 7 x aws_cloudwatch_metric_alarm               6 x aws_route_table_association               6 x aws_subnet                               
+ 4 x aws_route_table                           4 x aws_sqs_queue                             3 x aws_cloudwatch_log_group                 
+ 3 x aws_iam_role_policy                       2 x aws_vpc_endpoint                          2 x aws_apigatewayv2_route                   
+ 2 x aws_iam_role                              2 x aws_lambda_function                       2 x aws_sqs_queue_policy                     
+ 1 x aws_eip                                   1 x aws_internet_gateway                      1 x aws_nat_gateway                          
+ 1 x aws_vpc                                   1 x aws_kms_alias                             1 x aws_kms_key                              
+ 1 x aws_apigatewayv2_api                      1 x aws_apigatewayv2_authorizer               1 x aws_apigatewayv2_integration             
+ 1 x aws_apigatewayv2_stage                    1 x aws_cloudwatch_dashboard                  1 x aws_cloudwatch_event_archive             
+ 1 x aws_cloudwatch_event_bus                  1 x aws_cloudwatch_event_rule                 1 x aws_cloudwatch_event_target              
+ 1 x aws_cognito_resource_server               1 x aws_cognito_user_group                    1 x aws_cognito_user_pool                    
+ 1 x aws_cognito_user_pool_client              1 x aws_cognito_user_pool_domain              1 x aws_dynamodb_table                       
+ 1 x aws_lambda_event_source_mapping           1 x aws_lambda_permission                     1 x aws_secretsmanager_secret                
+ 1 x aws_security_group                        1 x aws_sns_topic                             1 x aws_sqs_queue_redrive_allow_policy       
+
+<span class="ok">Plan: 70 to add, 0 to change, 0 to destroy.</span></pre></div></body></html>

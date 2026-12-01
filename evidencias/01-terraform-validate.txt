@@ -1,0 +1,11 @@
+PS C:\nexoseguros-iac> terraform version
+Terraform v1.17.2
+on windows_amd64
+
+
+PS C:\nexoseguros-iac> terraform fmt -check -recursive
+(sin salida: todos los archivos cumplen el formato canónico, exit code 0)
+
+PS C:\nexoseguros-iac\environments\dev> terraform validate
+Success! The configuration is valid.
+

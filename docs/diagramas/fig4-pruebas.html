@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+.v{width:1600px;height:470px;box-sizing:border-box;border:1px solid #1f2937;border-radius:8px;overflow:hidden;background:#0c0c0c;font-family:Consolas,'Cascadia Mono',monospace}
+.b{background:#1f2937;color:#e5e7eb;font:13px 'Segoe UI',sans-serif;padding:7px 12px}
+pre{margin:0;padding:12px 14px;color:#d4d4d4;font-size:13.5px;line-height:1.32;white-space:pre}
+.ps{color:#facc15}.ok{color:#4ade80;font-weight:bold}
+</style></head><body><div class="v"><div class="b">Windows PowerShell — pruebas unitarias de las Lambdas (node --test)</div><pre><span class="ps">PS C:\nexoseguros-iac\app> npm test</span>
+✔ validación: rechaza solicitud sin autorización de datos (Ley 1581)                            ✔ API: la cabecera Idempotency-Key se lee sin importar mayúsculas
+✔ API: sin claims JWT responde 401                                                              ✔ API: la misma Idempotency-Key de dos usuarios distintos genera dos radicados
+✔ API: sin Idempotency-Key responde 400                                                         ✔ API: radicado con formato inválido en GET responde 400 y ruta desconocida 404
+✔ API: POST válido responde 202 y encola un único mensaje                                       ✔ API: las respuestas no se cachean (cache-control: no-store)
+✔ Idempotencia API: mismo cuerpo y misma clave devuelve el mismo radicado sin reencolar         ✔ API: un error interno no filtra detalles al cliente
+✔ Idempotencia API: misma clave con otro cuerpo responde 422                                    ✔ Concurrencia: dos ejecuciones simultáneas del mismo radicado -> solo una cotiza
+✔ Idempotencia API: si falló el encolado, el reintento del cliente lo reencola                  ✔ Lease vencido: si una ejecución murió, otra retoma el radicado
+✔ Procesador: flujo completo deja la solicitud COTIZADA y publica un evento                     ✔ Lease vigente: con la toma activa de otra ejecución el mensaje se reintenta luego
+✔ Idempotencia procesador: una entrega duplicada de SQS no repite el trabajo                    ✔ Evento: si PutEvents falla, el reintento republica sin volver a cotizar
+✔ Reintentos: falla transitoria se recupera dentro de la misma invocación                       ✔ Backoff: esperas de 200 ms y 600 ms (jitter centrado) antes de rendirse
+✔ Errores: tras 3 recepciones fallidas el mensaje va a la DLQ y el estado queda FALLIDA         ✔ Timeout: una aseguradora que no responde se aborta y cuenta como transitoria
+✔ Errores: rechazo de negocio de una aseguradora deja COTIZADA_PARCIAL sin reintentar           ✔ Errores 4xx de negocio no se reintentan (una sola llamada)
+✔ Lote parcial: solo el mensaje fallido se reporta en batchItemFailures                         ✔ Lote: un mensaje con falla no impide confirmar los demás del mismo lote
+✔ Seguridad: un usuario no puede consultar el radicado de otro (404)                            ✔ Huella: el orden de las propiedades del JSON no cambia la huella
+✔ Logs: cada línea es JSON con correlation_id                                                   ✔ Idempotency-Key: solo se aceptan UUID
+✔ API: cuerpo mayor a 10 KB responde 413 (protección ante abuso)                                ✔ EMF: la métrica cumple el formato que CloudWatch convierte en métrica
+✔ API: acepta cuerpo en base64 (API Gateway lo envía así para binarios)                         ✔ Logs: no se registra el documento del tomador (datos personales)
+
+ℹ tests 34
+<span class="ok">ℹ pass 34</span>
+<span class="ok">ℹ fail 0</span>
+ℹ duration_ms 301.6523</pre></div></body></html>

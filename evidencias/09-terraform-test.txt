@@ -1,0 +1,18 @@
+PS C:\nexoseguros-iac\infra\modules\serverless> terraform test
+tests\serverless.tftest.hcl... in progress
+  run "cola_con_dlq_y_visibility_timeout_correcto"... pass
+  run "disparador_sqs_con_respuesta_parcial_y_tope"... pass
+  run "procesador_dentro_de_la_vpc_de_la_entrega_1"... pass
+  run "lambdas_arm64_con_trazas_y_sin_secretos_en_variables"... pass
+  run "api_protegida_con_jwt_scopes_y_throttling"... pass
+  run "datos_cifrados_y_recuperables"... pass
+  run "produccion_activa_protecciones"... pass
+  run "observabilidad_minima"... pass
+  run "integracion_con_rol_ecs_existente"... pass
+  run "rechaza_ambiente_invalido"... pass
+  run "rechaza_concurrencia_invalida"... pass
+  run "modo_emulador_localstack"... pass
+tests\serverless.tftest.hcl... tearing down
+tests\serverless.tftest.hcl... pass
+
+Success! 12 passed, 0 failed.

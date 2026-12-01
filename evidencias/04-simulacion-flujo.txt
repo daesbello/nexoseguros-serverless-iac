@@ -1,0 +1,51 @@
+PS C:\nexoseguros-iac\app> npm run simular
+SIMULACIÓN LOCAL DEL FLUJO SERVERLESS - NexoSeguros (Entrega 2)
+Lotes procesados por el procesador: 3 | eventos EventBridge: 2 | DLQ: 1
+┌─────────┬────┬───────────────────────────────────────────────────────────────┬─────────────────────────┬─────────────────────────┬──────┐
+│ (index) │ n  │ escenario                                                     │ esperado                │ obtenido                │ ok   │
+├─────────┼────┼───────────────────────────────────────────────────────────────┼─────────────────────────┼─────────────────────────┼──────┤
+│ 0       │ 1  │ 'POST válido (SOAT) -> 202 Accepted'                          │ 202                     │ 202                     │ 'OK' │
+│ 1       │ 2  │ 'Reintento con misma Idempotency-Key -> mismo radicado'       │ 'COT-20261201-65C86E74' │ 'COT-20261201-65C86E74' │ 'OK' │
+│ 2       │ 3  │ 'Misma clave con otro cuerpo -> 422'                          │ 422                     │ 422                     │ 'OK' │
+│ 3       │ 4  │ 'Sin autorización de datos -> 400'                            │ 400                     │ 400                     │ 'OK' │
+│ 4       │ 5  │ 'Sin claims JWT -> 401'                                       │ 401                     │ 401                     │ 'OK' │
+│ 5       │ 6  │ 'Procesamiento SOAT con 2 fallas 503 de PACIFICO -> COTIZADA' │ 'COTIZADA'              │ 'COTIZADA'              │ 'OK' │
+│ 6       │ 7  │ 'Entrega duplicada de SQS -> eventos publicados para rad1'    │ 1                       │ 1                       │ 'OK' │
+│ 7       │ 8  │ 'Arrendamiento con rechazo 422 de CARIBE -> COTIZADA_PARCIAL' │ 'COTIZADA_PARCIAL'      │ 'COTIZADA_PARCIAL'      │ 'OK' │
+│ 8       │ 9  │ 'Caída total -> 3 recepciones y DLQ, estado FALLIDA'          │ 'FALLIDA'               │ 'FALLIDA'               │ 'OK' │
+│ 9       │ 10 │ 'Mensajes en DLQ'                                             │ 1                       │ 1                       │ 'OK' │
+│ 10      │ 11 │ 'Cliente consulta radicado ajeno -> 404'                      │ 404                     │ 404                     │ 'OK' │
+│ 11      │ 12 │ 'Asesor (grupo asesores) consulta radicado ajeno -> 200'      │ 200                     │ 200                     │ 'OK' │
+└─────────┴────┴───────────────────────────────────────────────────────────────┴─────────────────────────┴─────────────────────────┴──────┘
+Respuesta GET del radicado SOAT:
+{
+  "radicado": "COT-20261201-65C86E74",
+  "estado": "COTIZADA",
+  "ramo": "soat",
+  "cotizaciones": [
+    {
+      "aseguradora": "ANDINA",
+      "prima": 412300,
+      "deducible": 0,
+      "moneda": "COP",
+      "vigenciaDias": 365
+    },
+    {
+      "aseguradora": "PACIFICO",
+      "prima": 398900,
+      "deducible": 0,
+      "moneda": "COP",
+      "vigenciaDias": 365
+    },
+    {
+      "aseguradora": "CARIBE",
+      "prima": 405000,
+      "deducible": 0,
+      "moneda": "COP",
+      "vigenciaDias": 365
+    }
+  ],
+  "aseguradorasSinRespuesta": [],
+  "actualizado": "2026-12-01T21:31:54.664Z"
+}
+Líneas de log JSON generadas: 115 (evidencias/logs-simulacion.jsonl)

@@ -1,0 +1,21 @@
+# Dependencias
+node_modules/
+
+# Terraform: estado, caches y planes (nunca se versionan)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*_override.tf
+.build/
+infra/.offline/
+
+# Entregables del curso (se suben a la plataforma, no al repositorio)
+/*.pdf
+/*.docx
+/*.zip
+
+# Sistema
+.DS_Store
+Thumbs.db

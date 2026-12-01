@@ -1,0 +1,43 @@
+PS C:\nexoseguros-iac\app> npm test
+✔ validación: rechaza solicitud sin autorización de datos (Ley 1581) (1.7727ms)
+✔ API: sin claims JWT responde 401 (1.0593ms)
+✔ API: sin Idempotency-Key responde 400 (11.8319ms)
+✔ API: POST válido responde 202 y encola un único mensaje (3.8118ms)
+✔ Idempotencia API: mismo cuerpo y misma clave devuelve el mismo radicado sin reencolar (1.2953ms)
+✔ Idempotencia API: misma clave con otro cuerpo responde 422 (0.3053ms)
+✔ Idempotencia API: si falló el encolado, el reintento del cliente lo reencola (0.3512ms)
+✔ Procesador: flujo completo deja la solicitud COTIZADA y publica un evento (1.4253ms)
+✔ Idempotencia procesador: una entrega duplicada de SQS no repite el trabajo (0.6969ms)
+✔ Reintentos: falla transitoria se recupera dentro de la misma invocación (1.0077ms)
+✔ Errores: tras 3 recepciones fallidas el mensaje va a la DLQ y el estado queda FALLIDA (0.9876ms)
+✔ Errores: rechazo de negocio de una aseguradora deja COTIZADA_PARCIAL sin reintentar (0.3786ms)
+✔ Lote parcial: solo el mensaje fallido se reporta en batchItemFailures (2.5227ms)
+✔ Seguridad: un usuario no puede consultar el radicado de otro (404) (0.3109ms)
+✔ Logs: cada línea es JSON con correlation_id (0.1996ms)
+✔ API: cuerpo mayor a 10 KB responde 413 (protección ante abuso) (15.4169ms)
+✔ API: acepta cuerpo en base64 (API Gateway lo envía así para binarios) (2.4277ms)
+✔ API: la cabecera Idempotency-Key se lee sin importar mayúsculas (0.392ms)
+✔ API: la misma Idempotency-Key de dos usuarios distintos genera dos radicados (0.3507ms)
+✔ API: radicado con formato inválido en GET responde 400 y ruta desconocida 404 (0.423ms)
+✔ API: las respuestas no se cachean (cache-control: no-store) (0.1935ms)
+✔ API: un error interno no filtra detalles al cliente (0.5415ms)
+✔ Concurrencia: dos ejecuciones simultáneas del mismo radicado -> solo una cotiza (29.7142ms)
+✔ Lease vencido: si una ejecución murió, otra retoma el radicado (1.4088ms)
+✔ Lease vigente: con la toma activa de otra ejecución el mensaje se reintenta luego (0.4165ms)
+✔ Evento: si PutEvents falla, el reintento republica sin volver a cotizar (0.6009ms)
+✔ Backoff: esperas de 200 ms y 600 ms (jitter centrado) antes de rendirse (0.6021ms)
+✔ Timeout: una aseguradora que no responde se aborta y cuenta como transitoria (106.436ms)
+✔ Errores 4xx de negocio no se reintentan (una sola llamada) (0.7565ms)
+✔ Lote: un mensaje con falla no impide confirmar los demás del mismo lote (0.9728ms)
+✔ Huella: el orden de las propiedades del JSON no cambia la huella (0.0879ms)
+✔ Idempotency-Key: solo se aceptan UUID (0.0609ms)
+✔ EMF: la métrica cumple el formato que CloudWatch convierte en métrica (0.1027ms)
+✔ Logs: no se registra el documento del tomador (datos personales) (0.4951ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 301.6523

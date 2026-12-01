@@ -1,0 +1,27 @@
+PRUEBA DE INTEGRACIÓN EN LOCALSTACK - NexoSeguros (Entrega 2)
+Lambda API: nexoseguros-dev-api-cotizaciones | Procesador: nexoseguros-dev-procesador-cotizaciones | Tabla: nexoseguros-dev-cotizaciones
+Radicados: SOAT=COT-20261201-DF61F30A ARRENDAMIENTO=COT-20261201-658ECBB2 CAIDA=COT-20261201-5BCDC395
+Ejemplo de evento entregado: {"source":"nexoseguros.cotizaciones","detail-type":"CotizacionCompletada","detail":{"radicado":"COT-20261201-658ECBB2","estado":"COTIZADA_PARCIAL","ramo":"arrendamiento","ofertas":2,"propietario":"cliente-002"}}
+Duración total: 106 s | SOAT cotizado en ~4 s
+ 1 | POST SOAT -> 202 (Lambda real en contenedor)               | esperado=202                | obtenido=202                | OK
+ 2 | Reintento misma Idempotency-Key -> mismo radicado          | esperado=COT-20261201-DF61F30A | obtenido=COT-20261201-DF61F30A | OK
+ 3 | Misma clave, otro cuerpo -> 422                            | esperado=422                | obtenido=422                | OK
+ 4 | Sin autorización de datos -> 400                           | esperado=400                | obtenido=400                | OK
+ 5 | SOAT procesado vía SQS (PACIFICO 503 x2) -> COTIZADA       | esperado=COTIZADA           | obtenido=COTIZADA           | OK
+ 6 | Ofertas guardadas en DynamoDB                              | esperado=3                  | obtenido=3                  | OK
+ 7 | Arrendamiento con 422 de CARIBE -> COTIZADA_PARCIAL        | esperado=COTIZADA_PARCIAL   | obtenido=COTIZADA_PARCIAL   | OK
+ 8 | EventBridge -> cola sincronizacion-core: eventos de esta corrida | esperado=2                  | obtenido=2                  | OK
+ 9 | Mensaje duplicado -> duplicado_descartado (sin recotizar)  | esperado=descartados=1 completadas=1 | obtenido=descartados=1 completadas=1 | OK
+10 | Caída total -> estado FALLIDA                              | esperado=FALLIDA            | obtenido=FALLIDA            | OK
+11 | Mensajes en la DLQ real de SQS                             | esperado=1                  | obtenido=1                  | OK
+12 | GET propio -> 200                                          | esperado=200                | obtenido=200                | OK
+13 | GET de radicado ajeno -> 404                               | esperado=404                | obtenido=404                | OK
+14 | Logs JSON del radicado en CloudWatch Logs (reintentos visibles) | esperado=true               | obtenido=true               | OK
+
+Logs JSON del procesador para COT-20261201-DF61F30A (CloudWatch Logs en LocalStack):
+{"timestamp":"2026-12-01T22:21:06.862Z","nivel":"INFO","servicio":"nexoseguros-cotizaciones","ambiente":"dev","funcion":"procesador-cotizaciones","request_id":"4d3b255e-eb23-4600-a85b-ac891e49732c","correlation_id":"COT-20261201-DF61F30A","message_id":"ebc257e7-712a-4d03-863a-0243ddc375a9","intento":1,"evento":"procesamiento_iniciado","ramo":"soat","aseguradoras":3}
+{"timestamp":"2026-12-01T22:21:06.945Z","nivel":"WARN","servicio":"nexoseguros-cotizaciones","ambiente":"dev","funcion":"procesador-cotizaciones","request_id":"4d3b255e-eb23-4600-a85b-ac891e49732c","correlation_id":"COT-20261201-DF61F30A","message_id":"ebc257e7-712a-4d03-863a-0243ddc375a9","intento":1,"evento":"fallo_aseguradora","aseguradora":"PACIFICO","intento_llamada":1,"transitorio":true,"detalle":"HTTP 503"}
+{"timestamp":"2026-12-01T22:21:07.143Z","nivel":"WARN","servicio":"nexoseguros-cotizaciones","ambiente":"dev","funcion":"procesador-cotizaciones","request_id":"4d3b255e-eb23-4600-a85b-ac891e49732c","correlation_id":"COT-20261201-DF61F30A","message_id":"ebc257e7-712a-4d03-863a-0243ddc375a9","intento":1,"evento":"fallo_aseguradora","aseguradora":"PACIFICO","intento_llamada":2,"transitorio":true,"detalle":"HTTP 503"}
+{"timestamp":"2026-12-01T22:21:07.929Z","nivel":"INFO","servicio":"nexoseguros-cotizaciones","ambiente":"dev","funcion":"procesador-cotizaciones","request_id":"4d3b255e-eb23-4600-a85b-ac891e49732c","correlation_id":"COT-20261201-DF61F30A","message_id":"ebc257e7-712a-4d03-863a-0243ddc375a9","intento":1,"evento":"cotizacion_completada","estado":"COTIZADA","ofertas":3,"duracion_ms":1067}
+{"timestamp":"2026-12-01T22:21:07.976Z","nivel":"INFO","servicio":"nexoseguros-cotizaciones","ambiente":"dev","funcion":"procesador-cotizaciones","request_id":"4d3b255e-eb23-4600-a85b-ac891e49732c","correlation_id":"COT-20261201-DF61F30A","message_id":"ebc257e7-712a-4d03-863a-0243ddc375a9","intento":1,"evento":"evento_publicado","tipo":"CotizacionCompletada","bus":"nexoseguros-cotizaciones"}
+{"timestamp":"2026-12-01T22:21:09.168Z","nivel":"INFO","servicio":"nexoseguros-cotizaciones","ambiente":"dev","funcion":"procesador-cotizaciones","request_id":"0219bba0-8c0b-44bc-aacf-1445721dc47b","correlation_id":"COT-20261201-DF61F30A","message_id":"b234e3ca-705d-480e-8ffb-9b918aecc768","intento":1,"evento":"duplicado_descartado","estado":"COTIZADA"}

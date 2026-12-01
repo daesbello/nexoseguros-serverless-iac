@@ -1,0 +1,32 @@
+PRUEBA DE PICO SIMULADA - campaña SOAT (base 8/s, pico 60/s durante 10 min)
+Capacidad teórica con tope 15: 15 x 5 / 1,8 s = 41,7 msg/s | tope 5: 13,9 msg/s
+
+Minuto | llegadas/s | en cola (tope 15) | antigüedad máx. s | en cola (tope 5)
+     3 |          8 |                 0 |                 0 |                8
+     6 |          8 |                 0 |                 0 |                8
+     9 |          8 |                 0 |                 0 |                8
+    10 |          8 |                 0 |                 0 |                0
+    11 |         60 |              1100 |                18 |             2770
+    12 |         60 |              2200 |                37 |             5545
+    13 |         60 |              3300 |                55 |             8300
+    14 |         60 |              4400 |                73 |            11070
+    15 |         60 |              5500 |                92 |            13845
+    16 |         60 |              6600 |               110 |            16600
+    17 |         60 |              7700 |               128 |            19370
+    18 |         60 |              8800 |               147 |            22145
+    19 |         60 |              9900 |               165 |            24900
+    20 |         60 |             11000 |               183 |            27670
+    21 |          8 |              8980 |               202 |            27325
+    22 |          8 |              6960 |               220 |            26960
+    24 |          8 |              2920 |               257 |            26265
+    27 |          8 |                 0 |                 0 |            25205
+    30 |          8 |                 0 |                 0 |            24145
+
+Tope 15: máx. en cola 11000 | espera máx. 4.4 min | por aseguradora: sostenido (10 s) 42.5 rps, ráfaga (1 s) 45 | procesados 45600 | cola vacía en el minuto 26
+Tope  5: máx. en cola 27675 | espera máx. 15.4 min | por aseguradora: sostenido (10 s) 15 rps, ráfaga (1 s) 25 | procesados 21455 | cola vacía en el minuto no se vacía en la ventana
+
+OK    Ninguna solicitud se pierde (todas procesadas con tope 15)
+OK    Ritmo sostenido por aseguradora <= 50 rps (límite contractual supuesto)
+OK    Ráfaga máxima en 1 s por aseguradora <= 50 llamadas
+OK    La cola se vacía después del pico con tope 15
+OK    Espera máxima < 10 min (SLO en pico)

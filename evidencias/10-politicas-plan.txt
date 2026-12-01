@@ -1,0 +1,22 @@
+PS C:\nexoseguros-iac\infra> node --test tests/   # reglas de seguridad sobre el plan JSON
+✔ IAM: ninguna política usa acciones comodín (servicio:* o *) (0.9547ms)
+✔ IAM: el recurso "*" solo aparece donde AWS no permite restringirlo (0.1301ms)
+✔ IAM: la Lambda API solo encola (no lee ni borra mensajes) y no hace Scan/DeleteItem (0.1009ms)
+✔ IAM: el procesador no puede crear solicitudes ni encolar (separación de funciones) (0.0785ms)
+✔ IAM: todo uso de la llave KMS está condicionado por kms:ViaService (0.1841ms)
+✔ IAM: la cola de sincronización solo acepta mensajes de la regla de EventBridge (0.5243ms)
+✔ Secretos: Terraform no crea versiones de secreto (el valor nunca entra al estado) (0.1003ms)
+✔ Secretos: las variables de entorno de las Lambdas no contienen credenciales (0.119ms)
+✔ Cifrado: todas las colas SQS y la tabla DynamoDB están cifradas (0.1173ms)
+✔ Red: ninguna subred privada asigna IP pública y el SG del procesador no tiene ingreso (0.1776ms)
+✔ Integración: el procesador usa las subredes privadas de aplicación del módulo network (0.0948ms)
+✔ Gobierno: todos los recursos etiquetables llevan Proyecto, Ambiente y GestionadoPor (0.1651ms)
+✔ Plan: crea exactamente los 70 recursos esperados y no destruye nada (0.0921ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.5385

@@ -1,0 +1,20 @@
+# Archivo: localstack/docker-compose.yml
+# "AWS local" para pruebas de integración: LocalStack 4.4.0 (última versión
+# Community que no exige cuenta ni token). Lambda ejecuta cada función en un
+# contenedor hermano, por eso se monta el socket de Docker.
+services:
+  localstack:
+    image: localstack/localstack:4.4.0
+    container_name: nexoseguros-localstack
+    ports:
+      - "127.0.0.1:4566:4566" # solo accesible desde este equipo
+    environment:
+      - SERVICES=lambda,sqs,dynamodb,events,secretsmanager,kms,iam,sts,logs,cloudwatch,sns
+      - LAMBDA_IGNORE_ARCHITECTURE=1 # el equipo es x86; las funciones declaran arm64
+      - LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT=60
+      # En Linux (CI) host.docker.internal no existe por defecto dentro de los
+      # contenedores Lambda; en Docker Desktop ya existe y la bandera es inocua.
+      - LAMBDA_DOCKER_FLAGS=--add-host=host.docker.internal:host-gateway
+      - DEBUG=0
+    volumes:
+      - "//var/run/docker.sock:/var/run/docker.sock"

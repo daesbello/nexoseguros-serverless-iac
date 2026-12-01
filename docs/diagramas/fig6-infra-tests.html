@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+.v{width:1600px;height:760px;box-sizing:border-box;border:1px solid #1f2937;border-radius:8px;overflow:hidden;background:#0c0c0c;font-family:Consolas,'Cascadia Mono',monospace}
+.b{background:#1f2937;color:#e5e7eb;font:13px 'Segoe UI',sans-serif;padding:7px 12px}
+pre{margin:0;padding:12px 14px;color:#d4d4d4;font-size:13.5px;line-height:1.32;white-space:pre}
+.ps{color:#facc15}.ok{color:#4ade80;font-weight:bold}
+</style></head><body><div class="v"><div class="b">Windows PowerShell — pruebas de infraestructura: terraform test (mock_provider) y políticas sobre el plan</div><pre><span class="ps">PS C:\nexoseguros-iac\infra\modules\serverless> terraform test</span>
+tests\serverless.tftest.hcl... in progress
+  run "cola_con_dlq_y_visibility_timeout_correcto"<span class="ok">... pass</span>
+  run "disparador_sqs_con_respuesta_parcial_y_tope"<span class="ok">... pass</span>
+  run "procesador_dentro_de_la_vpc_de_la_entrega_1"<span class="ok">... pass</span>
+  run "lambdas_arm64_con_trazas_y_sin_secretos_en_variables"<span class="ok">... pass</span>
+  run "api_protegida_con_jwt_scopes_y_throttling"<span class="ok">... pass</span>
+  run "datos_cifrados_y_recuperables"<span class="ok">... pass</span>
+  run "produccion_activa_protecciones"<span class="ok">... pass</span>
+  run "observabilidad_minima"<span class="ok">... pass</span>
+  run "integracion_con_rol_ecs_existente"<span class="ok">... pass</span>
+  run "rechaza_ambiente_invalido"<span class="ok">... pass</span>
+  run "rechaza_concurrencia_invalida"<span class="ok">... pass</span>
+  run "modo_emulador_localstack"<span class="ok">... pass</span>
+tests\serverless.tftest.hcl... tearing down
+tests\serverless.tftest.hcl<span class="ok">... pass</span>
+
+<span class="ok">Success! 12 passed, 0 failed.</span>
+
+<span class="ps">PS C:\nexoseguros-iac\infra> node --test tests/   # reglas de seguridad sobre el plan JSON</span>
+✔ IAM: ninguna política usa acciones comodín (servicio:* o *)
+✔ IAM: el recurso "*" solo aparece donde AWS no permite restringirlo
+✔ IAM: la Lambda API solo encola (no lee ni borra mensajes) y no hace Scan/DeleteItem
+✔ IAM: el procesador no puede crear solicitudes ni encolar (separación de funciones)
+✔ IAM: todo uso de la llave KMS está condicionado por kms:ViaService
+✔ IAM: la cola de sincronización solo acepta mensajes de la regla de EventBridge
+✔ Secretos: Terraform no crea versiones de secreto (el valor nunca entra al estado)
+✔ Secretos: las variables de entorno de las Lambdas no contienen credenciales
+✔ Cifrado: todas las colas SQS y la tabla DynamoDB están cifradas
+✔ Red: ninguna subred privada asigna IP pública y el SG del procesador no tiene ingreso
+✔ Integración: el procesador usa las subredes privadas de aplicación del módulo network
+✔ Gobierno: todos los recursos etiquetables llevan Proyecto, Ambiente y GestionadoPor
+✔ Plan: crea exactamente los 70 recursos esperados y no destruye nada
+<span class="ok">ℹ pass 13</span>
+<span class="ok">ℹ fail 0</span></pre></div></body></html>

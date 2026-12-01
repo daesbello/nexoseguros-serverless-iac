@@ -1,0 +1,102 @@
+# Integración continua: repite en la nube los seis niveles de evidencia de la
+# Entrega 2. No usa credenciales de AWS: el plan es offline y la integración
+# corre contra LocalStack dentro del runner.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TERRAFORM_VERSION: 1.17.2
+
+jobs:
+  lambdas:
+    name: Lambdas (pruebas, simulación y pico)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Pruebas unitarias (node --test)
+        run: npm test
+      - name: Simulación de extremo a extremo en memoria
+        run: npm run simular
+      - name: Prueba de pico SOAT simulada
+        run: npm run pico
+
+  terraform:
+    name: Terraform (fmt, validate, test, plan offline y políticas)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar Terraform
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLo tf.zip "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          unzip -q tf.zip -d "$RUNNER_TEMP/tf"
+          echo "$RUNNER_TEMP/tf" >> "$GITHUB_PATH"
+      - name: terraform fmt -check
+        run: terraform fmt -check -recursive
+      - name: terraform validate (dev)
+        working-directory: infra/environments/dev
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+      - name: terraform test (mock_provider)
+        working-directory: infra/modules/serverless
+        run: |
+          terraform init -input=false
+          terraform test
+      - name: terraform plan sin conexión a AWS
+        shell: pwsh
+        run: ./scripts/plan-offline.ps1
+      - name: Reglas de seguridad sobre el plan (policy as code)
+        run: node --test tests/
+
+  localstack:
+    name: Integración en AWS local (LocalStack)
+    runs-on: ubuntu-latest
+    needs: [lambdas, terraform]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Instalar Terraform
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLo tf.zip "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          unzip -q tf.zip -d "$RUNNER_TEMP/tf"
+          echo "$RUNNER_TEMP/tf" >> "$GITHUB_PATH"
+      - name: Dependencias de la prueba e2e
+        working-directory: localstack
+        run: npm ci
+      - name: terraform apply en LocalStack + prueba e2e
+        shell: pwsh
+        run: ./localstack/ejecutar-localstack.ps1
+      - name: Guardar evidencias
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: evidencias-localstack
+          path: |
+            evidencias/06-localstack-e2e.txt
+            evidencias/06-localstack-resumen.json
+            evidencias/07-localstack-terraform-apply.txt
+            evidencias/localstack-aseguradoras.log

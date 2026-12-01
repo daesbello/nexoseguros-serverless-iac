@@ -1,0 +1,15 @@
+Concepto                                        Normal (USD)   Pico (USD)
+API Gateway HTTP API                                    0.24         1.20
+Lambda API (arm64, 256 MB)                              0.14         0.72
+Lambda procesador (arm64, 512 MB)                       0.37         0.92
+Amazon SQS (2 colas + DLQ)                              0.43         0.85
+DynamoDB on-demand + PITR                               0.58         2.90
+EventBridge (eventos propios)                           0.06         0.30
+CloudWatch Logs (ingesta)                               0.15         0.77
+CloudWatch métricas EMF (20) y alarmas (7)              6.70         6.70
+Secrets Manager (1 secreto)                             0.40         0.40
+NAT Gateway (datos hacia aseguradoras)                  0.06         0.31
+AWS X-Ray (muestreo ~6 %)                               0.07         0.36
+TOTAL                                                   9.21        15.43
+Costo por cotización: normal 0.153 USD/1000, pico 0.051 USD/1000
+Referencia tradicional: 2 tareas Fargate 0,5 vCPU/1 GB 24x7 = 36.04 USD/mes (sin contar picos)
