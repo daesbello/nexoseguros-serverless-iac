@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+.v{width:1200px;height:470px;box-sizing:border-box;border:1px solid #1f2937;border-radius:8px;overflow:hidden;background:#0c0c0c;font-family:Consolas,'Cascadia Mono',monospace}
+.b{background:#1f2937;color:#e5e7eb;font:13px 'Segoe UI',sans-serif;padding:7px 12px}
+pre{margin:0;padding:12px 14px;color:#d4d4d4;font-size:13.5px;line-height:1.32;white-space:pre}
+.ps{color:#facc15}.ok{color:#4ade80;font-weight:bold}.mal{color:#f87171;font-weight:bold}
+</style></head><body><div class="v"><div class="b">GitHub Actions — ejecución del pipeline CI/CD (gh run view)</div><pre><span class="ps">$ gh run view 47271531624 --repo daesbello/nexoseguros-serverless-iac</span>
+<span class="ok">✓</span> main Pipeline CI/CD · 47271531624
+Triggered via push (commit b1b95f2)
+JOBS
+<span class="ok">✓</span> 2. Lambdas (pruebas, simulación y pico) in 6s (ID 144835033803)
+<span class="ok">✓</span> 1. Seguridad (secretos, dependencias, políticas) in 41s (ID 144835034048)
+<span class="ok">✓</span> 3. Terraform (validate, test, plan y reglas) in 1m11s (ID 144835034130)
+<span class="ok">✓</span> 4. Build reproducible y atestación in 23s (ID 144835526768)
+<span class="ok">✓</span> 5. Staging (LocalStack) - canary, e2e, SLO y rollback in 9m21s (ID 144835710474)
+- 6. Producción (AWS, CodeDeploy canary) in 0s (ID 144839631653)
+ARTIFACTS
+evidencias-staging
+sbom
+artefacto-lambdas
+View this run on GitHub: https://github.com/daesbello/nexoseguros-serverless-iac/actions/runs/47271531624
+
+<span class="ps">$ gh run view 47271531624 --json jobs   # resultado y duración por etapa</span>
+SUCCESS  2. Lambdas (pruebas, simulación y pico)  (0 min 6 s)
+SUCCESS  1. Seguridad (secretos, dependencias, políticas)  (0 min 41 s)
+SUCCESS  3. Terraform (validate, test, plan y reglas)  (1 min 11 s)
+SUCCESS  4. Build reproducible y atestación  (0 min 23 s)
+SUCCESS  5. Staging (LocalStack) - canary, e2e, SLO y rollback  (9 min 21 s)
+SKIPPED  6. Producción (AWS, CodeDeploy canary)  (omitida: la cuenta AWS aún no está conectada por OIDC)</pre></div></body></html>

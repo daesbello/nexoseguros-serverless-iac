@@ -1,24 +1,24 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:#fff}
-.v{width:1600px;height:470px;box-sizing:border-box;border:1px solid #1f2937;border-radius:8px;overflow:hidden;background:#0c0c0c;font-family:Consolas,'Cascadia Mono',monospace}
+.v{width:1200px;height:380px;box-sizing:border-box;border:1px solid #1f2937;border-radius:8px;overflow:hidden;background:#0c0c0c;font-family:Consolas,'Cascadia Mono',monospace}
 .b{background:#1f2937;color:#e5e7eb;font:13px 'Segoe UI',sans-serif;padding:7px 12px}
 pre{margin:0;padding:12px 14px;color:#d4d4d4;font-size:13.5px;line-height:1.32;white-space:pre}
 .ps{color:#facc15}.ok{color:#4ade80;font-weight:bold}.mal{color:#f87171;font-weight:bold}
 </style></head><body><div class="v"><div class="b">Staging (LocalStack) — prueba de carga y verificación de SLO (p50/p95/p99)</div><pre><span class="ps">$ node prueba-carga.mjs 300 4 nominal</span>
 PRUEBA DE CARGA EN LOCALSTACK (nominal) | nexoseguros-dev-api-cotizaciones:live | 300 peticiones, concurrencia 4 (concurrencia reservada de la Lambda: 5)
-Duración: 30.2 s | rendimiento 9.9 peticiones/s
+Duración: 8.2 s | rendimiento 36.5 peticiones/s
 
 Métrica                                   p50 ms   p95 ms   p99 ms   máx ms      n
-Latencia API (todas)                         232      924     3308     3450    300
-Latencia de radicación (POST)                286      950     3308     3450    225
-Latencia de consulta (GET)                   131      259     3341     3341     75
-Tiempo de cotización (asíncrono)           81295    87593    88126    88126     40
+Latencia API (todas)                         110      147      170      233    300
+Latencia de radicación (POST)                116      148      176      233    225
+Latencia de consulta (GET)                    71       98      117      117     75
+Tiempo de cotización (asíncrono)           94046   101629   102039   102039     40
 
 SLI                                  Medido        SLO           Resultado
 Disponibilidad de la API             100.00 %      >= 99,9 %     <span class="ok">CUMPLE</span>
-Latencia de radicación p95           950 ms        &lt; 300 ms      NO <span class="ok">CUMPLE</span>
-Latencia de radicación p99           3308 ms       &lt; 1000 ms     NO <span class="ok">CUMPLE</span>
-Tiempo de cotización p95             87.6 s        &lt; 60 s        NO <span class="ok">CUMPLE</span>
+Latencia de radicación p95           148 ms        &lt; 300 ms      <span class="ok">CUMPLE</span>
+Latencia de radicación p99           176 ms        &lt; 1000 ms     <span class="ok">CUMPLE</span>
+Tiempo de cotización p95             101.6 s       &lt; 60 s        NO <span class="ok">CUMPLE</span>
 Peticiones rechazadas por concurrencia reservada (429): 0 (0.0 %)
 Presupuesto de error consumido en la prueba: 0 % (errores 0 de 300)
 Cotizaciones de la muestra sin estado final: 0</pre></div></body></html>

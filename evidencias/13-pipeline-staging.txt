@@ -1,33 +1,33 @@
-[23:42:10] Build reproducible del artefacto
-[23:42:10]   artefacto cotizaciones.zip | 7 archivos | 32454 bytes | sha256 35708a7a4fad2df73e3670d6c5cfd1f6c1a50a61b93e59072e61501e8bfc9dac
-[23:42:10] Artefacto: C:\Users\57310\Downloads\music\cloud-u3\app\dist\cotizaciones.zip
-[23:42:22] LocalStack 4.4.0 listo
-[23:46:09] terraform apply (base-local, fallos inyectados=0): Apply complete! Resources: 37 added, 0 changed, 0 destroyed.
-[23:46:31] terraform apply (candidata-local, fallos inyectados=0): Apply complete! Resources: 0 added, 11 changed, 0 destroyed.
-[23:46:32]   DESPLIEGUE CANARY | nexoseguros-dev-api-cotizaciones:live | estable v1 -> candidata v2 | LocalStack (staging)
-[23:46:32]   Criterios: error canary <= 2 %; p95 canary <= max(1.5 x p95 estable, p95 estable + 150 ms); >= 5 muestras
-[23:46:32]   Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
-[23:46:39]      1 |  10 % |         35    0  3606   |         5    0  1325    1325 | OK, avanza
-[23:46:44]      2 |  50 % |         56    0  3586   |        19    0  1608    1608 | OK, avanza
-[23:46:49]      3 | 100 % |         56    0  3586   |        40    0  2336    2356 | OK, promovida
-[23:46:49]   PROMOCIÓN COMPLETADA: live atiende el 100 % con v2
-[23:46:49]   Estado final del alias: v2 {}
-[23:46:49]   procesador: PROMOCIÓN COMPLETADA: live atiende el 100 % con v2
-[23:46:49]   procesador: Estado final del alias: v2 {}
-[23:49:10]   e2e: Duración total: 133 s | SOAT cotizado en ~26 s
-[23:49:10]   e2e: 14/14 escenarios OK
-[23:51:13]   carga: Métrica                                   p50 ms   p95 ms   p99 ms   máx ms      n
-[23:51:13]   carga: Disponibilidad de la API             100.00 %      >= 99,9 %     CUMPLE
-[23:51:13]   carga: Latencia de radicación p95           950 ms        < 300 ms      NO CUMPLE
-[23:51:13]   carga: Latencia de radicación p99           3308 ms       < 1000 ms     NO CUMPLE
-[23:51:13]   carga: Tiempo de cotización p95             87.6 s        < 60 s        NO CUMPLE
-[23:51:13]   carga: Presupuesto de error consumido en la prueba: 0 % (errores 0 de 300)
-[23:51:46] terraform apply (defectuosa-local, fallos inyectados=0.3): Apply complete! Resources: 0 added, 3 changed, 0 destroyed.
-[23:51:47]   DESPLIEGUE CANARY | nexoseguros-dev-api-cotizaciones:live | estable v2 -> candidata v3 | LocalStack (staging)
-[23:51:47]   Criterios: error canary <= 2 %; p95 canary <= max(1.5 x p95 estable, p95 estable + 150 ms); >= 5 muestras
-[23:51:47]   Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
-[23:51:55]      1 |  10 % |         54    0   476   |         6    3  3382    3382 | ROLLBACK: tasa de error del canary 50.0 % > 2 %
-[23:51:55]   ROLLBACK COMPLETADO: live vuelve al 100 % en v2. Motivo: tasa de error del canary 50.0 % > 2 %
-[23:51:55]   Estado final del alias: v2 {}
-[23:51:55] Simulacro de rollback: OK (el canary revirtió automáticamente la versión defectuosa)
-[23:51:55] STAGING APROBADO
+[05:09:34] Artefacto: /home/runner/work/nexoseguros-serverless-iac/nexoseguros-serverless-iac/dist/cotizaciones.zip
+[05:09:58] LocalStack 4.4.0 listo
+[05:13:36] terraform apply (base-b1b95f2, fallos inyectados=0): Apply complete! Resources: 37 added, 0 changed, 0 destroyed.
+[05:13:57] terraform apply (candidata-b1b95f2, fallos inyectados=0): Apply complete! Resources: 0 added, 11 changed, 0 destroyed.
+[05:13:57]   DESPLIEGUE CANARY | nexoseguros-dev-api-cotizaciones:live | estable v1 -> candidata v2 | LocalStack (staging)
+[05:13:57]   Criterios: error canary <= 2 %; p95 canary <= max(1.5 x p95 estable, p95 estable + 150 ms); >= 5 muestras
+[05:14:00]   Calentamiento: 4 invocaciones directas a v2 (no cuentan en las métricas)
+[05:14:00]   Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
+[05:14:04]      1 |  10 % |         53    0  1644   |         7    0   385     385 | OK, avanza
+[05:14:05]      2 |  50 % |         76    0  1417   |        17    0   192     192 | OK, avanza
+[05:14:07]      3 | 100 % |         76    0  1417   |        40    0   129     148 | OK, promovida
+[05:14:07]   PROMOCIÓN COMPLETADA: live atiende el 100 % con v2
+[05:14:07]   Estado final del alias: v2 {}
+[05:14:07]   procesador: PROMOCIÓN COMPLETADA: live atiende el 100 % con v2
+[05:14:07]   procesador: Estado final del alias: v2 {}
+[05:16:17]   e2e: Duración total: 128 s | SOAT cotizado en ~32 s
+[05:16:17]   e2e: 14/14 escenarios OK
+[05:18:10]   carga: Métrica                                   p50 ms   p95 ms   p99 ms   máx ms      n
+[05:18:10]   carga: Disponibilidad de la API             100.00 %      >= 99,9 %     CUMPLE
+[05:18:10]   carga: Latencia de radicación p95           148 ms        < 300 ms      CUMPLE
+[05:18:10]   carga: Latencia de radicación p99           176 ms        < 1000 ms     CUMPLE
+[05:18:10]   carga: Tiempo de cotización p95             101.6 s       < 60 s        NO CUMPLE
+[05:18:10]   carga: Presupuesto de error consumido en la prueba: 0 % (errores 0 de 300)
+[05:18:31] terraform apply (defectuosa-b1b95f2, fallos inyectados=0.3): Apply complete! Resources: 0 added, 3 changed, 0 destroyed.
+[05:18:31]   DESPLIEGUE CANARY | nexoseguros-dev-api-cotizaciones:live | estable v2 -> candidata v3 | LocalStack (staging)
+[05:18:31]   Criterios: error canary <= 2 %; p95 canary <= max(1.5 x p95 estable, p95 estable + 150 ms); >= 5 muestras
+[05:18:32]   Calentamiento: 4 invocaciones directas a v3 (no cuentan en las métricas)
+[05:18:32]   Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
+[05:18:34]      1 |  10 % |         55    0   114   |         5    2   135     135 | ROLLBACK: tasa de error del canary 40.0 % > 2 %
+[05:18:34]   ROLLBACK COMPLETADO: live vuelve al 100 % en v2. Motivo: tasa de error del canary 40.0 % > 2 %
+[05:18:34]   Estado final del alias: v2 {}
+[05:18:34] Simulacro de rollback: OK (el canary revirtió automáticamente la versión defectuosa)
+[05:18:34] STAGING APROBADO

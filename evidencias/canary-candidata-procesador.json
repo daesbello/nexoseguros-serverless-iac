@@ -29,12 +29,13 @@
   "factorP95": 1.5,
   "margenP95Ms": 150,
   "minMuestras": 0,
+  "calentamiento": 4,
   "etiqueta": "candidata-procesador",
   "endpoint": "http://localhost:4566",
   "estable": "1",
   "candidata": "2",
-  "inicio": "2026-12-04T04:46:49.594Z",
+  "inicio": "2026-12-04T05:14:07.213Z",
   "resultado": "PROMOVIDA",
-  "fin": "2026-12-04T04:46:49.607Z",
+  "fin": "2026-12-04T05:14:07.222Z",
   "aliasFinal": "2"
 }

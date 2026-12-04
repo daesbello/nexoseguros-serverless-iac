@@ -1,8 +1,9 @@
 DESPLIEGUE CANARY | nexoseguros-dev-api-cotizaciones:live | estable v1 -> candidata v2 | LocalStack (staging)
 Criterios: error canary <= 2 %; p95 canary <= max(1.5 x p95 estable, p95 estable + 150 ms); >= 5 muestras
+Calentamiento: 4 invocaciones directas a v2 (no cuentan en las métricas)
 Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
-   1 |  10 % |         35    0  3606   |         5    0  1325    1325 | OK, avanza
-   2 |  50 % |         56    0  3586   |        19    0  1608    1608 | OK, avanza
-   3 | 100 % |         56    0  3586   |        40    0  2336    2356 | OK, promovida
+   1 |  10 % |         53    0  1644   |         7    0   385     385 | OK, avanza
+   2 |  50 % |         76    0  1417   |        17    0   192     192 | OK, avanza
+   3 | 100 % |         76    0  1417   |        40    0   129     148 | OK, promovida
 PROMOCIÓN COMPLETADA: live atiende el 100 % con v2
 Estado final del alias: v2 {}

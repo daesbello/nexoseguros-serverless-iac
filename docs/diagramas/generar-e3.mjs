@@ -144,15 +144,15 @@ const existe = (f) => { try { ev(f); return true; } catch { return false; } };
 if (existe('canary-candidata.txt')) {
   const t = ['$ node despliegue-canary.mjs --funcion nexoseguros-dev-api-cotizaciones   # versión sana', ...ev('canary-candidata.txt').trim().split('\n'), '',
     '$ terraform apply -var api_tasa_fallo_inyectada=0.3 && node despliegue-canary.mjs ...   # simulacro: versión defectuosa', ...ev('canary-simulacro-rollback.txt').trim().split('\n')].join('\n');
-  terminal('fig11-canary.html', 'Staging (LocalStack) — despliegue canary: promoción y rollback automático', t, 1600, 600);
+  terminal('fig11-canary.html', 'Staging (LocalStack) — despliegue canary: promoción y rollback automático', t, 1200, 400);
 }
 if (existe('12-prueba-carga-nominal.txt')) {
-  terminal('fig12-carga.html', 'Staging (LocalStack) — prueba de carga y verificación de SLO (p50/p95/p99)', '$ node prueba-carga.mjs 300 4 nominal\n' + ev('12-prueba-carga-nominal.txt').trim(), 1600, 470);
+  terminal('fig12-carga.html', 'Staging (LocalStack) — prueba de carga y verificación de SLO (p50/p95/p99)', '$ node prueba-carga.mjs 300 4 nominal\n' + ev('12-prueba-carga-nominal.txt').trim(), 1200, 380);
 }
 if (existe('14-devsecops.txt')) {
-  terminal('fig13-devsecops.html', 'DevSecOps — secretos, dependencias, políticas como código y mínimo privilegio', ev('14-devsecops.txt').trim(), 1600, 520);
+  terminal('fig13-devsecops.html', 'DevSecOps — secretos, dependencias, políticas como código y mínimo privilegio', ev('14-devsecops.txt').trim(), 1200, 610);
 }
 if (existe('15-github-actions.txt')) {
-  terminal('fig10-actions.html', 'GitHub Actions — ejecución del pipeline CI/CD (gh run view)', ev('15-github-actions.txt').trim(), 1600, 560);
+  terminal('fig10-actions.html', 'GitHub Actions — ejecución del pipeline CI/CD (gh run view)', ev('15-github-actions.txt').trim(), 1200, 470);
 }
 console.log('evidencias e3 ok');

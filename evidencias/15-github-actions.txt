@@ -1,0 +1,23 @@
+$ gh run view 47271531624 --repo daesbello/nexoseguros-serverless-iac
+✓ main Pipeline CI/CD · 47271531624
+Triggered via push (commit b1b95f2)
+JOBS
+✓ 2. Lambdas (pruebas, simulación y pico) in 6s (ID 144835033803)
+✓ 1. Seguridad (secretos, dependencias, políticas) in 41s (ID 144835034048)
+✓ 3. Terraform (validate, test, plan y reglas) in 1m11s (ID 144835034130)
+✓ 4. Build reproducible y atestación in 23s (ID 144835526768)
+✓ 5. Staging (LocalStack) - canary, e2e, SLO y rollback in 9m21s (ID 144835710474)
+- 6. Producción (AWS, CodeDeploy canary) in 0s (ID 144839631653)
+ARTIFACTS
+evidencias-staging
+sbom
+artefacto-lambdas
+View this run on GitHub: https://github.com/daesbello/nexoseguros-serverless-iac/actions/runs/47271531624
+
+$ gh run view 47271531624 --json jobs   # resultado y duración por etapa
+SUCCESS  2. Lambdas (pruebas, simulación y pico)  (0 min 6 s)
+SUCCESS  1. Seguridad (secretos, dependencias, políticas)  (0 min 41 s)
+SUCCESS  3. Terraform (validate, test, plan y reglas)  (1 min 11 s)
+SUCCESS  4. Build reproducible y atestación  (0 min 23 s)
+SUCCESS  5. Staging (LocalStack) - canary, e2e, SLO y rollback  (9 min 21 s)
+SKIPPED  6. Producción (AWS, CodeDeploy canary)  (omitida: la cuenta AWS aún no está conectada por OIDC)
