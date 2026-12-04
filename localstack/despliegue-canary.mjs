@@ -42,6 +42,7 @@ const cfg = {
   factorP95: Number(args['factor-p95'] ?? 1.5),
   margenP95Ms: Number(args['margen-p95'] ?? 150),
   minMuestras: Number(args['min-muestras'] ?? 5),
+  calentamiento: Number(args.calentamiento ?? 4),
   etiqueta: args.etiqueta ?? new Date().toISOString().replace(/[:.]/g, '-'),
   endpoint: args.endpoint ?? process.env.AWS_ENDPOINT_URL ?? 'http://localhost:4566',
 };
@@ -153,6 +154,16 @@ if (candidata === estable) {
   log('No hay versión nueva publicada: nada que desplegar.');
   reporte.resultado = 'SIN_CAMBIOS';
 } else {
+  // Calentamiento: se invoca la versión candidata directamente (sin pasar por el
+  // alias y sin contar en las métricas) para que el criterio de latencia compare
+  // entornos calientes con calientes. Sin esto, el cold start de la versión nueva
+  // puede disparar un rollback por p95 aunque el código esté sano (hallazgo del
+  // pipeline en GitHub Actions).
+  if (cfg.calentamiento > 0 && cfg.peticionesPorPaso > 0) {
+    await Promise.all(Array.from({ length: cfg.calentamiento }, (_, k) =>
+      lambda.send(new InvokeCommand({ FunctionName: cfg.funcion, Qualifier: candidata, Payload: Buffer.from(JSON.stringify(eventoSintetico(1000 + k * 5 + 3))) })).catch(() => {})));
+    log(`Calentamiento: ${cfg.calentamiento} invocaciones directas a v${candidata} (no cuentan en las métricas)`);
+  }
   let n = 0;
   let baseline = [];
   let fallo = null;
