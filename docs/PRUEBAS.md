@@ -73,3 +73,21 @@ Simulación en tiempo discreto de 0,1 s: 10 minutos a 8 cotizaciones por segundo
 - La facturación.
 
 Para cubrirlos hay que ejecutar `terraform apply` en `infra/environments/dev`, con una cuenta real y credenciales OIDC.
+
+---
+
+## Entrega final: evidencia adicional
+
+| Prueba | Comando | Resultado |
+|---|---|---|
+| Plan sin conexión consolidado | `./infra/scripts/plan-offline.ps1 -Ambiente dev` y `-Ambiente prod` | dev 114 recursos, prod 122 |
+| `terraform test` | `terraform test` en `modules/serverless` y `modules/compute` | 16/16 y 3/3 |
+| Reglas sobre los planes | `node --test "infra/tests/*.test.mjs"` | 24/24 (IAM, HA, réplica, canary, burn-rate) |
+| Checkov | `checkov --config-file infra/.checkov.yaml -d infra` | 267 aprobados, 0 fallidos |
+| Gitleaks y Trivy | ver `.github/workflows/ci.yml` | sin secretos; sin CVE altas o críticas |
+| Pruebas unitarias | `cd app; npm test` | 39/39 (se agrega trazabilidad W3C e inyección de fallos) |
+| Build reproducible | `node app/scripts/empaquetar.mjs` dos veces | SHA-256 idéntico |
+| Staging completo | `./localstack/pipeline-staging.ps1` | canary promovido, e2e 14/14, carga sin errores, simulacro de rollback OK |
+| Carga en sobrecarga | `node localstack/prueba-carga.mjs 200 12 sobrecarga` | 5 % de peticiones rechazadas con 429, 0 errores 5xx |
+
+Evidencias: `evidencias/canary-*.txt`, `12-prueba-carga-*.txt`, `13-pipeline-staging.txt` y `14-devsecops.txt`, además de los artefactos de cada ejecución de GitHub Actions.

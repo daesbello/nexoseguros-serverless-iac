@@ -1,0 +1,6 @@
+# Excepciones de Gitleaks (falsos positivos revisados). Se ignora cada hallazgo
+# por su huella exacta (commit:archivo:regla:línea), nunca la regla completa:
+# un secreto real en cualquier otro lugar sigue bloqueando el pipeline.
+#
+# UUID de prueba usado como Idempotency-Key en una prueba unitaria (no es una credencial).
+d6516cd99022057e065682adb38fadb0529d80e3:app/test/trazabilidad.test.mjs:generic-api-key:15

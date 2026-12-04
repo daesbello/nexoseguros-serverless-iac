@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+.v{width:1600px;height:600px;box-sizing:border-box;border:1px solid #1f2937;border-radius:8px;overflow:hidden;background:#0c0c0c;font-family:Consolas,'Cascadia Mono',monospace}
+.b{background:#1f2937;color:#e5e7eb;font:13px 'Segoe UI',sans-serif;padding:7px 12px}
+pre{margin:0;padding:12px 14px;color:#d4d4d4;font-size:13.5px;line-height:1.32;white-space:pre}
+.ps{color:#facc15}.ok{color:#4ade80;font-weight:bold}.mal{color:#f87171;font-weight:bold}
+</style></head><body><div class="v"><div class="b">Staging (LocalStack) — despliegue canary: promoción y rollback automático</div><pre><span class="ps">$ node despliegue-canary.mjs --funcion nexoseguros-dev-api-cotizaciones   # versión sana</span>
+DESPLIEGUE CANARY | nexoseguros-dev-api-cotizaciones:live | estable v1 -> candidata v2 | LocalStack (staging)
+Criterios: error canary &lt;= 2 %; p95 canary &lt;= max(1.5 x p95 estable, p95 estable + 150 ms); >= 5 muestras
+Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
+   1 |  10 % |         35    0  3606   |         5    0  1325    1325 | <span class="ok">OK, avanza</span>
+   2 |  50 % |         56    0  3586   |        19    0  1608    1608 | <span class="ok">OK, avanza</span>
+   3 | 100 % |         56    0  3586   |        40    0  2336    2356 | <span class="ok">OK, promovida</span>
+<span class="ok">PROMOCIÓN COMPLETADA: live atiende el 100 % con v2</span>
+Estado final del alias: v2 {}
+
+<span class="ps">$ terraform apply -var api_tasa_fallo_inyectada=0.3 &amp;&amp; node despliegue-canary.mjs ...   # simulacro: versión defectuosa</span>
+DESPLIEGUE CANARY | nexoseguros-dev-api-cotizaciones:live | estable v2 -> candidata v3 | LocalStack (staging)
+Criterios: error canary &lt;= 2 %; p95 canary &lt;= max(1.5 x p95 estable, p95 estable + 150 ms); >= 5 muestras
+Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
+   1 |  10 % |         54    0   476   |         6    3  3382    3382 | <span class="mal">ROLLBACK: tasa de error del canary 50.0 % > 2 %</span>
+<span class="mal">ROLLBACK COMPLETADO: live vuelve al 100 % en v2. Motivo: tasa de error del canary 50.0 % > 2 %</span>
+Estado final del alias: v2 {}</pre></div></body></html>

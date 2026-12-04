@@ -123,3 +123,36 @@ s += flecha([[830, 235], [860, 235], [860, 160], [890, 160]]) + flecha([[1225, 2
 s += `<text x="800" y="460" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-style="italic" fill="${C.gris}">Cada etapa bloquea a la siguiente: un secreto, una CVE crítica, una regla incumplida, un build no reproducible o un canary fallido detienen el pipeline.</text>`;
 writeFileSync('fig9-pipeline.html', html(s, 1600, 480));
 console.log('ok e3');
+
+// ---------------- Figuras de evidencia (salidas reales en evidencias/) ----------------
+function terminal(archivo, titulo, texto, w, h) {
+  const cuerpo = esc(texto)
+    .replace(/(PROMOCIÓN COMPLETADA[^\n]*|STAGING APROBADO|Simulacro de rollback: OK[^\n]*|CUMPLE(?! )|no leaks found|Passed checks: \d+, Failed checks: 0[^\n]*|ℹ pass \d+|ℹ fail 0|✓|success|OK, avanza|OK, promovida)/g, '<span class="ok">$1</span>')
+    .replace(/(ROLLBACK[^\n|]*|NO CUMPLE|skipped)/g, '<span class="mal">$1</span>')
+    .replace(/^(\$ [^\n]*|PS [^\n]*)/gm, '<span class="ps">$1</span>');
+  writeFileSync(archivo, `<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#fff}
+.v{width:${w}px;height:${h}px;box-sizing:border-box;border:1px solid #1f2937;border-radius:8px;overflow:hidden;background:#0c0c0c;font-family:Consolas,'Cascadia Mono',monospace}
+.b{background:#1f2937;color:#e5e7eb;font:13px 'Segoe UI',sans-serif;padding:7px 12px}
+pre{margin:0;padding:12px 14px;color:#d4d4d4;font-size:13.5px;line-height:1.32;white-space:pre}
+.ps{color:#facc15}.ok{color:#4ade80;font-weight:bold}.mal{color:#f87171;font-weight:bold}
+</style></head><body><div class="v"><div class="b">${esc(titulo)}</div><pre>${cuerpo}</pre></div></body></html>`);
+}
+const ev = (f) => readFileSync(new URL(`../../evidencias/${f}`, import.meta.url), 'utf8').replace(/\r/g, '').replace(/^﻿/, '');
+const existe = (f) => { try { ev(f); return true; } catch { return false; } };
+
+if (existe('canary-candidata.txt')) {
+  const t = ['$ node despliegue-canary.mjs --funcion nexoseguros-dev-api-cotizaciones   # versión sana', ...ev('canary-candidata.txt').trim().split('\n'), '',
+    '$ terraform apply -var api_tasa_fallo_inyectada=0.3 && node despliegue-canary.mjs ...   # simulacro: versión defectuosa', ...ev('canary-simulacro-rollback.txt').trim().split('\n')].join('\n');
+  terminal('fig11-canary.html', 'Staging (LocalStack) — despliegue canary: promoción y rollback automático', t, 1600, 600);
+}
+if (existe('12-prueba-carga-nominal.txt')) {
+  terminal('fig12-carga.html', 'Staging (LocalStack) — prueba de carga y verificación de SLO (p50/p95/p99)', '$ node prueba-carga.mjs 300 4 nominal\n' + ev('12-prueba-carga-nominal.txt').trim(), 1600, 470);
+}
+if (existe('14-devsecops.txt')) {
+  terminal('fig13-devsecops.html', 'DevSecOps — secretos, dependencias, políticas como código y mínimo privilegio', ev('14-devsecops.txt').trim(), 1600, 520);
+}
+if (existe('15-github-actions.txt')) {
+  terminal('fig10-actions.html', 'GitHub Actions — ejecución del pipeline CI/CD (gh run view)', ev('15-github-actions.txt').trim(), 1600, 560);
+}
+console.log('evidencias e3 ok');
