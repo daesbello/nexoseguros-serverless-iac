@@ -41,7 +41,7 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" aquasec/trivy:0.58.1 fs --format cyclonedx --output /repo/sbom.cdx.json /repo
       - name: Políticas como código sobre Terraform (Checkov)
         run: docker run --rm -v "$PWD/infra:/tf" -w /tf bridgecrew/checkov:3 --config-file /tf/.checkov.yaml -d /tf
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: sbom
           path: sbom.cdx.json
@@ -124,7 +124,7 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: dist/cotizaciones.zip
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: artefacto-lambdas
           path: dist/
@@ -156,7 +156,7 @@ jobs:
         run: ./localstack/pipeline-staging.ps1 -Artefacto dist/cotizaciones.zip
       - name: Guardar evidencias de staging
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: evidencias-staging
           path: evidencias/
