@@ -54,7 +54,7 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm test
@@ -69,7 +69,7 @@ jobs:
         working-directory: infra
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Instalar Terraform (versión fijada)
@@ -107,7 +107,7 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Dos builds independientes deben ser idénticos
@@ -135,7 +135,7 @@ jobs:
     needs: [build]
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - uses: actions/download-artifact@v5
