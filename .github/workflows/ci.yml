@@ -138,7 +138,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: artefacto-lambdas
           path: dist
@@ -173,7 +173,7 @@ jobs:
       id-token: write # credenciales temporales por OIDC: sin llaves guardadas
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: artefacto-lambdas
           path: dist
