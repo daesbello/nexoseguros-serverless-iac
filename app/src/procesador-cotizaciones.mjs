@@ -6,6 +6,7 @@
 // Devuelve "batchItemFailures" para que SQS reintente solo los mensajes fallidos.
 
 import { crearLogger } from './lib/logger.mjs';
+import { continuar } from './lib/trazabilidad.mjs';
 
 import { ErrorTransitorio } from './lib/errores.mjs';
 export { ErrorTransitorio };
@@ -23,6 +24,7 @@ export function crearHandlerProcesador({
   aseguradoras, // [{ codigo, cotizar(solicitud, { signal }) }]
   eventos,
   ambiente = 'local',
+  version = '$LATEST',
   reloj = () => new Date(),
   esperar = (ms) => new Promise((r) => setTimeout(r, ms)),
   aleatorio = Math.random,
@@ -33,7 +35,7 @@ export function crearHandlerProcesador({
 
   return async function handler(event, context = {}) {
     const base = crearLogger(
-      { ambiente, funcion: 'procesador-cotizaciones', request_id: context.awsRequestId },
+      { ambiente, funcion: 'procesador-cotizaciones', version, request_id: context.awsRequestId },
       salidaLog,
     );
     const fallos = [];
@@ -63,7 +65,8 @@ export function crearHandlerProcesador({
       base.metrica('MensajesMalformados');
       return;
     }
-    const log = base.hijo({ correlation_id: msg.radicado, message_id: registro.messageId, intento });
+    const traza = continuar(msg.traceparent); // span hijo del que creó la API
+    const log = base.hijo({ correlation_id: msg.radicado, message_id: registro.messageId, intento, trace_id: traza.traceId, span_id: traza.spanId });
     const ejecucion = `${context.awsRequestId ?? 'local'}:${registro.messageId}`;
     const ahora = reloj();
 
@@ -76,7 +79,7 @@ export function crearHandlerProcesador({
     if (toma.resultado === 'YA_PROCESADA') {
       // Entrega duplicada de SQS (at-least-once). Si el evento no alcanzó a
       // publicarse en el intento anterior, se publica ahora.
-      if (!toma.item.eventoPublicado) await publicar(toma.item, log);
+      if (!toma.item.eventoPublicado) await publicar(toma.item, log, traza);
       log.info('duplicado_descartado', { estado: toma.item.estado });
       log.metrica('DuplicadosDescartados');
       return;
@@ -128,10 +131,10 @@ export function crearHandlerProcesador({
     log.metrica('DuracionProcesamiento', duracion, 'Milliseconds');
 
     // 5) Evento de dominio para el backend ECS (sincroniza RDS) y notificaciones.
-    await publicar(item, log);
+    await publicar(item, log, traza);
   }
 
-  async function publicar(item, log) {
+  async function publicar(item, log, traza) {
     await eventos.publicar({
       tipo: 'CotizacionCompletada',
       id: item.radicado, // id estable: los consumidores deduplican por radicado
@@ -141,6 +144,7 @@ export function crearHandlerProcesador({
         ramo: item.ramo,
         ofertas: item.cotizaciones?.length ?? 0,
         propietario: item.propietario,
+        traceparent: traza?.traceparent, // ECS continúa la misma traza
       },
     });
     await repo.marcarEventoPublicado(item.radicado);
@@ -185,6 +189,7 @@ export const handler = async (event, context) => {
     handlerAws = crearHandlerProcesador({
       ...(await crearAdaptadoresProcesador()),
       ambiente: process.env.AMBIENTE,
+      version: process.env.AWS_LAMBDA_FUNCTION_VERSION,
     });
   }
   return handlerAws(event, context);

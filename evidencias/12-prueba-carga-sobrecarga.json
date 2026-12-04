@@ -1,0 +1,26 @@
+{
+  "escenario": "sobrecarga",
+  "concurrencia": 12,
+  "total": 200,
+  "errores": 0,
+  "limitadas": 10,
+  "disponibilidad": 1,
+  "duracion": 11.091,
+  "latencias": {
+    "todos": [
+      200.817,
+      1532.057499999999,
+      3094.4899000000005
+    ],
+    "post": [
+      221.65840000000026,
+      2035.9527999999991,
+      3094.4899000000005
+    ],
+    "cotizacion": [
+      30461,
+      33677,
+      34209
+    ]
+  }
+}

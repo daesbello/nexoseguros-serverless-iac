@@ -36,3 +36,8 @@ variable "common_tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "retencion_flow_logs_dias" {
+  type    = number
+  default = 90
+}

@@ -1,0 +1,6 @@
+DESPLIEGUE CANARY | nexoseguros-dev-procesador-cotizaciones:live | estable v1 -> candidata v2 | LocalStack (staging)
+Criterios: error canary <= 2 %; p95 canary <= max(1.5 x p95 estable, p95 estable + 150 ms); >= 0 muestras
+Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
+   1 | 100 % |          0    0     -   |         0    0     -       - | OK, promovida
+PROMOCIÓN COMPLETADA: live atiende el 100 % con v2
+Estado final del alias: v2 {}

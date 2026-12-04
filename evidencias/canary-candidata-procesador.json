@@ -1,0 +1,40 @@
+{
+  "funcion": "nexoseguros-dev-procesador-cotizaciones",
+  "alias": "live",
+  "pasos": [
+    {
+      "peso": 100,
+      "estable": {
+        "n": 0,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "canary": {
+        "n": 0,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "limiteP95": null,
+      "decision": "OK, promovida"
+    }
+  ],
+  "peticionesPorPaso": 0,
+  "umbralError": 0.02,
+  "factorP95": 1.5,
+  "margenP95Ms": 150,
+  "minMuestras": 0,
+  "etiqueta": "candidata-procesador",
+  "endpoint": "http://localhost:4566",
+  "estable": "1",
+  "candidata": "2",
+  "inicio": "2026-12-04T04:46:49.594Z",
+  "resultado": "PROMOVIDA",
+  "fin": "2026-12-04T04:46:49.607Z",
+  "aliasFinal": "2"
+}

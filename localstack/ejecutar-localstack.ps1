@@ -1,4 +1,4 @@
-# Archivo: localstack/ejecutar-localstack.ps1
+﻿# Archivo: localstack/ejecutar-localstack.ps1
 # Ciclo completo y reproducible de la prueba de integración en "AWS local":
 #   1) LocalStack limpio  2) terraform apply del módulo serverless real
 #   3) aseguradoras falsas  4) prueba e2e  5) evidencias  6) apagado

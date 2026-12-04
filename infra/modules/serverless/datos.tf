@@ -37,6 +37,20 @@ resource "aws_dynamodb_table" "cotizaciones" {
     kms_key_arn = var.kms_key_arn # misma llave de datos de la Entrega 1
   }
 
+  # Réplica multi-región (DynamoDB Global Tables, activo-activo) para DR en prod.
+  # Requiere el stream de cambios; la réplica tiene su propia llave KMS regional.
+  stream_enabled   = var.region_dr != ""
+  stream_view_type = var.region_dr != "" ? "NEW_AND_OLD_IMAGES" : null
+
+  dynamic "replica" {
+    for_each = var.region_dr == "" ? [] : [var.region_dr]
+    content {
+      region_name            = replica.value
+      kms_key_arn            = var.kms_key_arn_dr
+      point_in_time_recovery = true
+    }
+  }
+
   deletion_protection_enabled = var.environment == "prod"
   tags                        = var.common_tags
 }

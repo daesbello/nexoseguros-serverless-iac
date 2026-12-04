@@ -47,3 +47,34 @@ Formato breve: contexto → decisión → consecuencias.
 
 - **Decisión:** cada evento se escribe como una línea JSON con `correlation_id`. Las métricas de negocio se emiten en EMF, sin llamadas a `PutMetricData`.
 - **Consecuencias:** las métricas personalizadas son el costo fijo más alto (unos USD 6 al mes por 20 métricas), así que se limita la cardinalidad de las dimensiones.
+
+---
+
+# Decisiones de la Entrega 3 (Unidad 4)
+
+## ADR-10. Canary para Lambdas, rolling update para ECS y sin Blue-Green
+
+- **Contexto:** hay que liberar cambios sin que un defecto afecte a todos los clientes.
+- **Decisión:** las Lambdas usan versiones inmutables, un alias `live` y CodeDeploy `LambdaCanary10Percent5Minutes` con rollback por alarmas (errores y p99). ECS usa rolling update (100 % / 200 %) con *circuit breaker*.
+- **Descartado:** Blue-Green, porque duplica el entorno (incluido el ALB) y expone al 100 % del tráfico al conmutar.
+- **Verificación:** el simulacro del pipeline revierte una versión con 30 % de fallos en el paso del 10 %.
+
+## ADR-11. Concurrencia aprovisionada en la API (reconsidera ADR-04/E2)
+
+- **Contexto:** la prueba de carga mostró que el p99 está dominado por *cold starts*.
+- **Decisión:** en prod, la API tiene concurrencia aprovisionada de 2 a 20 con *target tracking* al 70 % y un escalado programado para la campaña SOAT.
+
+## ADR-12. Réplica multirregión de datos (us-west-2)
+
+- **Decisión:** usar DynamoDB Global Table y replicar los respaldos automáticos de RDS hacia la región DR, cada uno con su propia llave KMS.
+- **Consecuencias:** el RPO regional baja de 24 h a minutos. La recuperación sigue un *runbook* con un RTO objetivo menor a 4 h; no hay *failover* activo-activo del cómputo.
+
+## ADR-13. Staging en LocalStack dentro del pipeline
+
+- **Decisión:** cada *push* despliega en un LocalStack limpio y ejecuta canary, e2e, carga y simulacro de rollback.
+- **Consecuencias:** se obtiene evidencia de despliegue real sin costo. Quedan limitaciones del emulador: no hay CodeDeploy ni IAM efectivo, y `UpdateAlias` con pesos falla (el script recrea el alias solo en el emulador).
+
+## ADR-14. Excepciones de seguridad como código
+
+- **Decisión:** Checkov bloquea el pipeline. Las excepciones viven en `infra/.checkov.yaml`, cada una con su justificación y revisión trimestral.
+- **Consecuencias:** cualquier hallazgo nuevo detiene la entrega. Una excepción es una decisión visible y revisable, no un silencio.

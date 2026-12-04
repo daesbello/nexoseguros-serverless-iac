@@ -47,7 +47,7 @@ data "aws_iam_policy_document" "api" {
     condition {
       test     = "StringEquals"
       variable = "kms:ViaService"
-      values   = ["dynamodb.${var.region}.amazonaws.com"]
+      values   = ["dynamodb.${var.region}.amazonaws.com", "lambda.${var.region}.amazonaws.com"]
     }
   }
   statement {
@@ -106,6 +106,7 @@ data "aws_iam_policy_document" "procesador" {
       values = [
         "dynamodb.${var.region}.amazonaws.com",
         "secretsmanager.${var.region}.amazonaws.com",
+        "lambda.${var.region}.amazonaws.com", # descifrar sus variables de entorno
       ]
     }
   }

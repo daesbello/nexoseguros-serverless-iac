@@ -40,6 +40,12 @@ mock_provider "aws" {
       invoke_arn = "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:111111111111:function:prueba/invocations"
     }
   }
+  mock_resource "aws_lambda_alias" {
+    defaults = {
+      arn        = "arn:aws:lambda:us-east-1:111111111111:function:prueba:live"
+      invoke_arn = "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:111111111111:function:prueba:live/invocations"
+    }
+  }
   mock_resource "aws_apigatewayv2_api" {
     defaults = { execution_arn = "arn:aws:execute-api:us-east-1:111111111111:abc123" }
   }
@@ -262,5 +268,70 @@ run "modo_emulador_localstack" {
   assert {
     condition     = !contains(keys(aws_cloudwatch_metric_alarm.serverless), "api-errores-5xx")
     error_message = "Sin API pública no debe existir la alarma de 5xx."
+  }
+}
+
+run "canary_con_codedeploy_y_rollback_automatico" {
+  command = apply
+  assert {
+    condition     = aws_lambda_function.api.publish && aws_lambda_function.procesador.publish
+    error_message = "Las Lambdas deben publicar versiones inmutables."
+  }
+  assert {
+    condition     = aws_lambda_alias.api_live.name == "live" && aws_lambda_alias.procesador_live.name == "live"
+    error_message = "Debe existir el alias live en ambas funciones."
+  }
+  assert {
+    condition     = alltrue([for g in aws_codedeploy_deployment_group.lambdas : g.deployment_config_name == "CodeDeployDefault.LambdaCanary10Percent5Minutes"])
+    error_message = "El despliegue debe ser canary 10 % durante 5 minutos."
+  }
+  assert {
+    condition     = alltrue([for g in aws_codedeploy_deployment_group.lambdas : g.auto_rollback_configuration[0].enabled && contains(g.auto_rollback_configuration[0].events, "DEPLOYMENT_STOP_ON_ALARM")])
+    error_message = "El rollback automático por alarma debe estar activo."
+  }
+  assert {
+    condition     = length(aws_codedeploy_deployment_group.lambdas["api"].alarm_configuration[0].alarms) == 2
+    error_message = "El canary de la API debe vigilar errores y p99."
+  }
+}
+
+run "rechaza_fallos_inyectados_en_prod" {
+  command = plan
+  variables {
+    environment              = "prod"
+    api_tasa_fallo_inyectada = 0.3
+  }
+  expect_failures = [var.api_tasa_fallo_inyectada]
+}
+
+run "replica_multirregion_en_dr" {
+  command = apply
+  variables {
+    region_dr      = "us-west-2"
+    kms_key_arn_dr = "arn:aws:kms:us-west-2:111111111111:key/dr"
+  }
+  assert {
+    condition     = one(aws_dynamodb_table.cotizaciones.replica).region_name == "us-west-2"
+    error_message = "Con region_dr la tabla debe tener réplica en esa región."
+  }
+  assert {
+    condition     = aws_dynamodb_table.cotizaciones.stream_enabled
+    error_message = "Global Tables requiere stream habilitado."
+  }
+}
+
+run "concurrencia_aprovisionada_autoescalable" {
+  command = apply
+  variables {
+    concurrencia_aprovisionada_min = 2
+    concurrencia_aprovisionada_max = 20
+  }
+  assert {
+    condition     = aws_appautoscaling_target.api[0].min_capacity == 2 && aws_appautoscaling_target.api[0].max_capacity == 20
+    error_message = "La concurrencia aprovisionada debe escalar entre 2 y 20."
+  }
+  assert {
+    condition     = aws_appautoscaling_policy.api[0].target_tracking_scaling_policy_configuration[0].target_value == 0.7
+    error_message = "El objetivo de uso debe ser 70 %."
   }
 }

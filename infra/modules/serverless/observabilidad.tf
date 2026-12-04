@@ -154,3 +154,132 @@ resource "aws_cloudwatch_dashboard" "serverless" {
     ]
   })
 }
+
+# ============================================================================
+# Entrega 3: observabilidad avanzada
+# ============================================================================
+
+# --- Percentil 99 (la cola larga es la que sienten los usuarios en campaña) ---
+resource "aws_cloudwatch_metric_alarm" "api_latencia_p99" {
+  count               = local.api_publica ? 1 : 0
+  alarm_name          = "${local.nombre}-api-latencia-p99"
+  alarm_description   = "SLO latencia: p99 de la API v2 > 2,5 s durante 5 min"
+  namespace           = "AWS/ApiGateway"
+  metric_name         = "Latency"
+  extended_statistic  = "p99"
+  dimensions          = { ApiId = local.api_id, Stage = "$default" }
+  period              = 60
+  evaluation_periods  = 5
+  datapoints_to_alarm = 5
+  threshold           = 2500
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alarmas.arn]
+  tags                = var.common_tags
+}
+
+resource "aws_cloudwatch_metric_alarm" "procesador_duracion_p99" {
+  alarm_name          = "${local.nombre}-procesador-duracion-p99"
+  alarm_description   = "p99 del procesador > 75 % de su timeout: riesgo de timeouts y reintentos"
+  namespace           = "AWS/Lambda"
+  metric_name         = "Duration"
+  extended_statistic  = "p99"
+  dimensions          = { FunctionName = aws_lambda_function.procesador.function_name }
+  period              = 300
+  evaluation_periods  = 2
+  threshold           = local.timeout_procesador * 1000 * 0.75
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alarmas.arn]
+  tags                = var.common_tags
+}
+
+# --- Alertas por consumo del presupuesto de error (burn rate, multiventana) ---
+# SLO 99,9 % => presupuesto de error 0,1 % al mes. Se alerta cuando el error se
+# consume 14,4 veces más rápido de lo sostenible (se agotaría el 2 % del
+# presupuesto en 1 h) en una ventana larga Y en una corta (evita falsos positivos
+# y se apaga rápido al recuperarse). La ventana lenta (6 h / 30 min, x6) captura
+# degradaciones graduales.
+locals {
+  presupuesto_error = 1 - var.slo_disponibilidad
+  ventanas_burn = {
+    rapida-larga = { periodo = 3600, factor = 14.4 }
+    rapida-corta = { periodo = 300, factor = 14.4 }
+    lenta-larga  = { periodo = 21600, factor = 6 }
+    lenta-corta  = { periodo = 1800, factor = 6 }
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "burn_rate" {
+  for_each            = local.api_publica ? local.ventanas_burn : {}
+  alarm_name          = "${local.nombre}-burn-rate-${each.key}"
+  alarm_description   = "Tasa de 5xx > ${each.value.factor}x el presupuesto de error (ventana ${each.value.periodo / 60} min)"
+  evaluation_periods  = 1
+  threshold           = each.value.factor * local.presupuesto_error
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+
+  metric_query {
+    id          = "tasa_error"
+    expression  = "IF(peticiones > 0, errores / peticiones, 0)"
+    label       = "Tasa de error 5xx"
+    return_data = true
+  }
+  metric_query {
+    id = "errores"
+    metric {
+      namespace   = "AWS/ApiGateway"
+      metric_name = "5xx"
+      dimensions  = { ApiId = local.api_id, Stage = "$default" }
+      period      = each.value.periodo
+      stat        = "Sum"
+    }
+  }
+  metric_query {
+    id = "peticiones"
+    metric {
+      namespace   = "AWS/ApiGateway"
+      metric_name = "Count"
+      dimensions  = { ApiId = local.api_id, Stage = "$default" }
+      period      = each.value.periodo
+      stat        = "Sum"
+    }
+  }
+  tags = var.common_tags
+}
+
+resource "aws_cloudwatch_composite_alarm" "burn_rate" {
+  for_each          = local.api_publica ? toset(["rapida", "lenta"]) : toset([])
+  alarm_name        = "${local.nombre}-slo-disponibilidad-burn-${each.key}"
+  alarm_description = "Consumo ${each.key} del presupuesto de error del SLO ${var.slo_disponibilidad * 100} %: page al equipo DevOps"
+  alarm_rule        = "ALARM(\"${aws_cloudwatch_metric_alarm.burn_rate["${each.key}-larga"].alarm_name}\") AND ALARM(\"${aws_cloudwatch_metric_alarm.burn_rate["${each.key}-corta"].alarm_name}\")"
+  alarm_actions     = [aws_sns_topic.alarmas.arn]
+  ok_actions        = [aws_sns_topic.alarmas.arn]
+  tags              = var.common_tags
+}
+
+# --- Consultas guardadas de CloudWatch Logs Insights (trazabilidad) ----------
+resource "aws_cloudwatch_query_definition" "traza" {
+  count           = var.emulador_local ? 0 : 1 # LocalStack no implementa PutQueryDefinition
+  name            = "${local.nombre}/trazabilidad/por-trace-id"
+  log_group_names = [aws_cloudwatch_log_group.api.name, aws_cloudwatch_log_group.procesador.name]
+  query_string    = <<-EOQ
+    fields @timestamp, funcion, version, evento, correlation_id, span_id, status, estado, aseguradora, duracion_ms
+    | filter trace_id = "REEMPLAZAR_TRACE_ID"
+    | sort @timestamp asc
+  EOQ
+}
+
+resource "aws_cloudwatch_query_definition" "latencia_por_version" {
+  count           = var.emulador_local ? 0 : 1 # LocalStack no implementa PutQueryDefinition
+  name            = "${local.nombre}/canary/latencia-y-errores-por-version"
+  log_group_names = [aws_cloudwatch_log_group.api.name]
+  query_string    = <<-EOQ
+    filter evento = "peticion_atendida" or evento = "error_no_controlado"
+    | stats count(*) as peticiones,
+            sum(evento = "error_no_controlado") as errores,
+            pct(duracion_ms, 95) as p95_ms,
+            pct(duracion_ms, 99) as p99_ms
+      by version
+  EOQ
+}

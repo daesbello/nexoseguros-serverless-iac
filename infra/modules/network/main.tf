@@ -127,3 +127,55 @@ resource "aws_vpc_endpoint" "gateway" {
   route_table_ids   = aws_route_table.private_app[*].id
   tags              = merge(var.common_tags, { Name = "${local.nombre}-vpce-${each.key}" })
 }
+
+# El grupo de seguridad por defecto de la VPC queda sin reglas: ningún recurso
+# puede quedar expuesto por olvidar asignarle un grupo propio.
+resource "aws_default_security_group" "cerrado" {
+  vpc_id = aws_vpc.main.id
+  tags   = merge(var.common_tags, { Name = "${local.nombre}-sg-default-cerrado" })
+}
+
+# VPC Flow Logs: registro de conexiones aceptadas y rechazadas (auditoría e
+# investigación de incidentes de red).
+resource "aws_cloudwatch_log_group" "flow_logs" {
+  name              = "/vpc/${local.nombre}/flow-logs"
+  retention_in_days = var.retencion_flow_logs_dias
+  tags              = var.common_tags
+}
+
+data "aws_iam_policy_document" "confianza_flow_logs" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["vpc-flow-logs.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "flow_logs" {
+  name               = "${local.nombre}-rol-flow-logs"
+  assume_role_policy = data.aws_iam_policy_document.confianza_flow_logs.json
+  tags               = var.common_tags
+}
+
+data "aws_iam_policy_document" "flow_logs" {
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
+    resources = ["${aws_cloudwatch_log_group.flow_logs.arn}:*"]
+  }
+}
+
+resource "aws_iam_role_policy" "flow_logs" {
+  name   = "escribir-flow-logs"
+  role   = aws_iam_role.flow_logs.id
+  policy = data.aws_iam_policy_document.flow_logs.json
+}
+
+resource "aws_flow_log" "vpc" {
+  vpc_id          = aws_vpc.main.id
+  traffic_type    = "ALL"
+  log_destination = aws_cloudwatch_log_group.flow_logs.arn
+  iam_role_arn    = aws_iam_role.flow_logs.arn
+  tags            = var.common_tags
+}

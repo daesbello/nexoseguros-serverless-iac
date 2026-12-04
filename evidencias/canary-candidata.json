@@ -1,0 +1,82 @@
+{
+  "funcion": "nexoseguros-dev-api-cotizaciones",
+  "alias": "live",
+  "pasos": [
+    {
+      "peso": 10,
+      "estable": {
+        "n": 35,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": 143.0545000000002,
+        "p95": 3605.9916000000003,
+        "p99": 3620.8740000000003
+      },
+      "canary": {
+        "n": 5,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": 123.30379999999968,
+        "p95": 1325.3246000000008,
+        "p99": 1325.3246000000008
+      },
+      "limiteP95": 5408.9874,
+      "decision": "OK, avanza"
+    },
+    {
+      "peso": 50,
+      "estable": {
+        "n": 56,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": 142.82790000000023,
+        "p95": 3585.662,
+        "p99": 3620.8740000000003
+      },
+      "canary": {
+        "n": 19,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": 133.21889999999985,
+        "p95": 1608.1072000000013,
+        "p99": 1608.1072000000013
+      },
+      "limiteP95": 5378.4929999999995,
+      "decision": "OK, avanza"
+    },
+    {
+      "peso": 100,
+      "estable": {
+        "n": 56,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": 142.82790000000023,
+        "p95": 3585.662,
+        "p99": 3620.8740000000003
+      },
+      "canary": {
+        "n": 40,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": 153.54689999999937,
+        "p95": 2335.6369000000013,
+        "p99": 2355.6709999999985
+      },
+      "limiteP95": 5378.4929999999995,
+      "decision": "OK, promovida"
+    }
+  ],
+  "peticionesPorPaso": 40,
+  "umbralError": 0.02,
+  "factorP95": 1.5,
+  "margenP95Ms": 150,
+  "minMuestras": 5,
+  "etiqueta": "candidata",
+  "endpoint": "http://localhost:4566",
+  "estable": "1",
+  "candidata": "2",
+  "inicio": "2026-12-04T04:46:32.252Z",
+  "resultado": "PROMOVIDA",
+  "fin": "2026-12-04T04:46:49.118Z",
+  "aliasFinal": "2"
+}

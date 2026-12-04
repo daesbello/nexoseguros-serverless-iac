@@ -1,0 +1,17 @@
+PRUEBA DE CARGA EN LOCALSTACK (nominal) | nexoseguros-dev-api-cotizaciones:live | 300 peticiones, concurrencia 4 (concurrencia reservada de la Lambda: 5)
+Duración: 30.2 s | rendimiento 9.9 peticiones/s
+
+Métrica                                   p50 ms   p95 ms   p99 ms   máx ms      n
+Latencia API (todas)                         232      924     3308     3450    300
+Latencia de radicación (POST)                286      950     3308     3450    225
+Latencia de consulta (GET)                   131      259     3341     3341     75
+Tiempo de cotización (asíncrono)           81295    87593    88126    88126     40
+
+SLI                                  Medido        SLO           Resultado
+Disponibilidad de la API             100.00 %      >= 99,9 %     CUMPLE
+Latencia de radicación p95           950 ms        < 300 ms      NO CUMPLE
+Latencia de radicación p99           3308 ms       < 1000 ms     NO CUMPLE
+Tiempo de cotización p95             87.6 s        < 60 s        NO CUMPLE
+Peticiones rechazadas por concurrencia reservada (429): 0 (0.0 %)
+Presupuesto de error consumido en la prueba: 0 % (errores 0 de 300)
+Cotizaciones de la muestra sin estado final: 0

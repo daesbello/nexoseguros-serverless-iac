@@ -1,0 +1,32 @@
+# Archivo: infra/.checkov.yaml
+# Política como código (Checkov): el pipeline falla ante CUALQUIER hallazgo que
+# no esté en esta lista. Cada excepción es una decisión revisada, con su
+# justificación, y se revisa cada trimestre (dueño: equipo DevOps/Cloud).
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-check:
+  # --- Registros -------------------------------------------------------------
+  - CKV_AWS_338 # Retención de logs de 1 año: se conservan 30 (dev) / 90 días (prod) por minimización de datos (Ley 1581); la auditoría de largo plazo la cubre CloudTrail.
+  - CKV_AWS_158 # Log groups con CMK: usan el cifrado administrado por CloudWatch; los logs no contienen datos personales (prueba "Logs: no se registra el documento del tomador").
+  # --- Lambda ----------------------------------------------------------------
+  - CKV_AWS_116 # DLQ en la función: la API es síncrona (el cliente recibe el error) y el procesador usa la DLQ de su cola SQS (patrón correcto para disparadores SQS).
+  - CKV_AWS_117 # Lambda API fuera de la VPC: decisión ADR-04 (solo usa servicios administrados con IAM+TLS; evita ENI y cold starts). El procesador sí va en la VPC.
+  - CKV_AWS_272 # Code signing: la integridad del artefacto se garantiza con build reproducible + atestación de procedencia SLSA en GitHub Actions; AWS Signer queda en el roadmap.
+  # --- IAM / KMS -------------------------------------------------------------
+  - CKV_AWS_111 # Escritura sin restricción de recurso: ec2:CreateNetworkInterface para Lambda en VPC no admite ARN concreto (requisito de AWS).
+  - CKV_AWS_356 # Recurso "*": solo X-Ray (PutTraceSegments), ENI de Lambda y ecr:GetAuthorizationToken, que AWS no permite restringir; verificado por infra/tests.
+  - CKV2_AWS_64 # Política de llave KMS explícita: se usa la política por defecto (cuenta raíz) y el acceso se acota por IAM con kms:ViaService.
+  # --- Secretos --------------------------------------------------------------
+  - CKV2_AWS_57 # Rotación automática del secreto de aseguradoras: las llaves las emite cada aliado; se rotan con procedimiento manual cada 90 días. El secreto de RDS sí rota automáticamente (manage_master_user_password).
+  # --- ALB (aplican solo a dev, que no tiene certificado) --------------------
+  - CKV_AWS_2   # Listener HTTPS: prod usa HTTPS + redirección; dev solo HTTP y solo desde la prefix list de CloudFront.
+  - CKV_AWS_378 # Protocolo HTTP en el target group: el TLS termina en el ALB dentro de la VPC (subredes privadas).
+  - CKV2_AWS_20 # Redirección HTTP->HTTPS: activa cuando existe certificado (prod); dev no tiene.
+  - CKV_AWS_150 # Protección contra borrado del ALB: activa solo en prod (enable_deletion_protection = environment == "prod").
+  - CKV2_AWS_28 # WAF en el ALB: el WAF está en CloudFront (Entrega 1) y el ALB solo acepta la prefix list de CloudFront.
+  - CKV_AWS_91  # Access logs del ALB: se usan logs de CloudFront y logs de la app; bucket de access logs en el roadmap.
+  # --- RDS (aplican solo a dev) ----------------------------------------------
+  - CKV_AWS_293 # Protección contra borrado de RDS: activa solo en prod.
+  - CKV_AWS_118 # Monitoreo mejorado de RDS: se usa Performance Insights (cifrado con KMS) + métricas estándar.

@@ -44,3 +44,15 @@ output "lambda_api_nombre" {
 output "lambda_procesador_nombre" {
   value = aws_lambda_function.procesador.function_name
 }
+
+output "alias_api" {
+  value = aws_lambda_alias.api_live.name
+}
+
+output "alias_procesador" {
+  value = aws_lambda_alias.procesador_live.name
+}
+
+output "codedeploy_app" {
+  value = one(aws_codedeploy_app.lambdas[*].name)
+}

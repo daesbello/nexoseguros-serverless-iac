@@ -118,7 +118,7 @@ resource "aws_apigatewayv2_integration" "api" {
   count                  = local.api_publica ? 1 : 0
   api_id                 = aws_apigatewayv2_api.cotizaciones[0].id
   integration_type       = "AWS_PROXY"
-  integration_uri        = aws_lambda_function.api.invoke_arn
+  integration_uri        = aws_lambda_alias.api_live.invoke_arn # API Gateway invoca el alias "live"
   payload_format_version = "2.0"
   timeout_milliseconds   = 10000
 }
@@ -194,6 +194,7 @@ resource "aws_lambda_permission" "apigw" {
   statement_id  = "PermitirApiGatewayV2"
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.api.function_name
+  qualifier     = aws_lambda_alias.api_live.name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.cotizaciones[0].execution_arn}/*/*"
 }

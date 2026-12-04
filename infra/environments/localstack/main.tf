@@ -20,6 +20,9 @@ module "serverless" {
   kms_key_arn        = module.security.kms_data_key_arn
 
   ruta_codigo                    = "${path.root}/../../../app/src"
+  version_artefacto              = var.version_artefacto
+  ruta_artefacto                 = var.ruta_artefacto
+  api_tasa_fallo_inyectada       = var.api_tasa_fallo_inyectada
   origen_portal                  = "http://localhost:4200"
   callback_urls                  = ["http://localhost:4200/auth/callback"]
   api_concurrencia_reservada     = 5

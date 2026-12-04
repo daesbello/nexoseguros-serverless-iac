@@ -10,8 +10,8 @@
     {
       "n": 2,
       "escenario": "Reintento misma Idempotency-Key -> mismo radicado",
-      "esperado": "COT-20261201-DF61F30A",
-      "obtenido": "COT-20261201-DF61F30A",
+      "esperado": "COT-20261204-9A3E6E84",
+      "obtenido": "COT-20261204-9A3E6E84",
       "ok": "OK"
     },
     {
@@ -99,7 +99,7 @@
       "ok": "OK"
     }
   ],
-  "rad1": "COT-20261201-DF61F30A",
-  "rad6": "COT-20261201-658ECBB2",
-  "rad7": "COT-20261201-5BCDC395"
+  "rad1": "COT-20261204-9A3E6E84",
+  "rad6": "COT-20261204-7445D51B",
+  "rad7": "COT-20261204-9A7F6FDC"
 }

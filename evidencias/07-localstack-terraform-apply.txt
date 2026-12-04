@@ -1,7 +1,7 @@
-﻿module.serverless.data.aws_iam_policy_document.confianza_lambda: Reading...
+module.serverless.data.aws_iam_policy_document.confianza_lambda: Reading...
 module.serverless.data.aws_iam_policy_document.confianza_lambda: Read complete after 0s [id=2690255455]
-module.serverless.data.archive_file.codigo: Reading...
-module.serverless.data.archive_file.codigo: Read complete after 0s [id=283808768a990a2d376eea587a318a743d3916d7]
+module.serverless.data.aws_iam_policy_document.confianza_codedeploy: Reading...
+module.serverless.data.aws_iam_policy_document.confianza_codedeploy: Read complete after 0s [id=4250039221]
 
 Terraform used the selected providers to generate the following execution
 plan. Resource actions are indicated with the following symbols:
@@ -106,6 +106,7 @@ Terraform will perform the following actions:
               + test     = "StringEquals"
               + values   = [
                   + "dynamodb.us-east-1.amazonaws.com",
+                  + "lambda.us-east-1.amazonaws.com",
                 ]
               + variable = "kms:ViaService"
             }
@@ -206,6 +207,7 @@ Terraform will perform the following actions:
               + values   = [
                   + "dynamodb.us-east-1.amazonaws.com",
                   + "secretsmanager.us-east-1.amazonaws.com",
+                  + "lambda.us-east-1.amazonaws.com",
                 ]
               + variable = "kms:ViaService"
             }
@@ -560,6 +562,117 @@ Terraform will perform the following actions:
         }
     }
 
+  # module.serverless.aws_cloudwatch_metric_alarm.canary["api-duracion-p99"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "canary" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "Canary API: p99 de duración > 1,5 s revierte el despliegue"
+      + alarm_name                            = "nexoseguros-dev-canary-api-duracion-p99"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "FunctionName" = "nexoseguros-dev-api-cotizaciones"
+          + "Resource"     = "nexoseguros-dev-api-cotizaciones:live"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + extended_statistic                    = "p99"
+      + id                                    = (known after apply)
+      + metric_name                           = "Duration"
+      + namespace                             = "AWS/Lambda"
+      + period                                = 60
+      + tags_all                              = {
+          + "Ambiente"      = "localstack"
+          + "GestionadoPor" = "Terraform"
+          + "Proyecto"      = "NexoSeguros"
+        }
+      + threshold                             = 1500
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.serverless.aws_cloudwatch_metric_alarm.canary["api-errores"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "canary" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "Canary API: cualquier error no controlado en el alias live revierte el despliegue"
+      + alarm_name                            = "nexoseguros-dev-canary-api-errores"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "FunctionName" = "nexoseguros-dev-api-cotizaciones"
+          + "Resource"     = "nexoseguros-dev-api-cotizaciones:live"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "Errors"
+      + namespace                             = "AWS/Lambda"
+      + period                                = 60
+      + statistic                             = "Sum"
+      + tags_all                              = {
+          + "Ambiente"      = "localstack"
+          + "GestionadoPor" = "Terraform"
+          + "Proyecto"      = "NexoSeguros"
+        }
+      + threshold                             = 0
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.serverless.aws_cloudwatch_metric_alarm.canary["procesador-errores"] will be created
+  + resource "aws_cloudwatch_metric_alarm" "canary" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "Canary procesador: errores no controlados revierten el despliegue"
+      + alarm_name                            = "nexoseguros-dev-canary-procesador-errores"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "FunctionName" = "nexoseguros-dev-procesador-cotizaciones"
+          + "Resource"     = "nexoseguros-dev-procesador-cotizaciones:live"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 1
+      + id                                    = (known after apply)
+      + metric_name                           = "Errors"
+      + namespace                             = "AWS/Lambda"
+      + period                                = 60
+      + statistic                             = "Sum"
+      + tags_all                              = {
+          + "Ambiente"      = "localstack"
+          + "GestionadoPor" = "Terraform"
+          + "Proyecto"      = "NexoSeguros"
+        }
+      + threshold                             = 0
+      + treat_missing_data                    = "notBreaching"
+    }
+
+  # module.serverless.aws_cloudwatch_metric_alarm.procesador_duracion_p99 will be created
+  + resource "aws_cloudwatch_metric_alarm" "procesador_duracion_p99" {
+      + actions_enabled                       = true
+      + alarm_actions                         = (known after apply)
+      + alarm_description                     = "p99 del procesador > 75 % de su timeout: riesgo de timeouts y reintentos"
+      + alarm_name                            = "nexoseguros-dev-procesador-duracion-p99"
+      + arn                                   = (known after apply)
+      + comparison_operator                   = "GreaterThanThreshold"
+      + dimensions                            = {
+          + "FunctionName" = "nexoseguros-dev-procesador-cotizaciones"
+        }
+      + evaluate_low_sample_count_percentiles = (known after apply)
+      + evaluation_periods                    = 2
+      + extended_statistic                    = "p99"
+      + id                                    = (known after apply)
+      + metric_name                           = "Duration"
+      + namespace                             = "AWS/Lambda"
+      + period                                = 300
+      + tags_all                              = {
+          + "Ambiente"      = "localstack"
+          + "GestionadoPor" = "Terraform"
+          + "Proyecto"      = "NexoSeguros"
+        }
+      + threshold                             = 3750
+      + treat_missing_data                    = "notBreaching"
+    }
+
   # module.serverless.aws_cloudwatch_metric_alarm.serverless["cola-atrasada"] will be created
   + resource "aws_cloudwatch_metric_alarm" "serverless" {
       + actions_enabled                       = true
@@ -715,6 +828,7 @@ Terraform will perform the following actions:
       + name                        = "nexoseguros-dev-cotizaciones"
       + read_capacity               = (known after apply)
       + stream_arn                  = (known after apply)
+      + stream_enabled              = false
       + stream_label                = (known after apply)
       + stream_view_type            = (known after apply)
       + tags_all                    = {
@@ -833,6 +947,28 @@ Terraform will perform the following actions:
       + role        = (known after apply)
     }
 
+  # module.serverless.aws_lambda_alias.api_live will be created
+  + resource "aws_lambda_alias" "api_live" {
+      + arn              = (known after apply)
+      + description      = "Tráfico de producción; el pipeline mueve los pesos (canary)"
+      + function_name    = "nexoseguros-dev-api-cotizaciones"
+      + function_version = (known after apply)
+      + id               = (known after apply)
+      + invoke_arn       = (known after apply)
+      + name             = "live"
+    }
+
+  # module.serverless.aws_lambda_alias.procesador_live will be created
+  + resource "aws_lambda_alias" "procesador_live" {
+      + arn              = (known after apply)
+      + description      = "Versión que consume la cola; el pipeline la promueve"
+      + function_name    = "nexoseguros-dev-procesador-cotizaciones"
+      + function_version = (known after apply)
+      + id               = (known after apply)
+      + invoke_arn       = (known after apply)
+      + name             = "live"
+    }
+
   # module.serverless.aws_lambda_event_source_mapping.procesador will be created
   + resource "aws_lambda_event_source_mapping" "procesador" {
       + arn                                = (known after apply)
@@ -877,15 +1013,16 @@ Terraform will perform the following actions:
       + arn                            = (known after apply)
       + code_sha256                    = (known after apply)
       + description                    = "POST/GET /v2/cotizaciones: valida, registra idempotente y encola"
-      + filename                       = "./.build/cotizaciones.zip"
+      + filename                       = "C:\\Users\\57310\\Downloads\\music\\cloud-u3\\app\\dist\\cotizaciones.zip"
       + function_name                  = "nexoseguros-dev-api-cotizaciones"
       + handler                        = "api-cotizaciones.handler"
       + id                             = (known after apply)
       + invoke_arn                     = (known after apply)
+      + kms_key_arn                    = (known after apply)
       + last_modified                  = (known after apply)
       + memory_size                    = 256
       + package_type                   = "Zip"
-      + publish                        = false
+      + publish                        = true
       + qualified_arn                  = (known after apply)
       + qualified_invoke_arn           = (known after apply)
       + reserved_concurrent_executions = 5
@@ -894,7 +1031,7 @@ Terraform will perform the following actions:
       + signing_job_arn                = (known after apply)
       + signing_profile_version_arn    = (known after apply)
       + skip_destroy                   = false
-      + source_code_hash               = "qWnzNune4Bwuj8L5b8Cc86vOkawlWqQxUKrjbL8aPtY="
+      + source_code_hash               = "NXCKek+tLfc+NnDWxc/R9sGlCmG5PlkHLmFQHov8naw="
       + source_code_size               = (known after apply)
       + tags_all                       = {
           + "Ambiente"      = "localstack"
@@ -928,24 +1065,25 @@ Terraform will perform the following actions:
       + arn                            = (known after apply)
       + code_sha256                    = (known after apply)
       + description                    = "Consume SQS, consulta aseguradoras y publica CotizacionCompletada"
-      + filename                       = "./.build/cotizaciones.zip"
+      + filename                       = "C:\\Users\\57310\\Downloads\\music\\cloud-u3\\app\\dist\\cotizaciones.zip"
       + function_name                  = "nexoseguros-dev-procesador-cotizaciones"
       + handler                        = "procesador-cotizaciones.handler"
       + id                             = (known after apply)
       + invoke_arn                     = (known after apply)
+      + kms_key_arn                    = (known after apply)
       + last_modified                  = (known after apply)
       + memory_size                    = 512
       + package_type                   = "Zip"
-      + publish                        = false
+      + publish                        = true
       + qualified_arn                  = (known after apply)
       + qualified_invoke_arn           = (known after apply)
-      + reserved_concurrent_executions = -1
+      + reserved_concurrent_executions = 4
       + role                           = (known after apply)
       + runtime                        = "nodejs22.x"
       + signing_job_arn                = (known after apply)
       + signing_profile_version_arn    = (known after apply)
       + skip_destroy                   = false
-      + source_code_hash               = "qWnzNune4Bwuj8L5b8Cc86vOkawlWqQxUKrjbL8aPtY="
+      + source_code_hash               = "NXCKek+tLfc+NnDWxc/R9sGlCmG5PlkHLmFQHov8naw="
       + source_code_size               = (known after apply)
       + tags_all                       = {
           + "Ambiente"      = "localstack"
@@ -1146,9 +1284,10 @@ Terraform will perform the following actions:
       + redrive_allow_policy = (known after apply)
     }
 
-Plan: 31 to add, 0 to change, 0 to destroy.
+Plan: 37 to add, 0 to change, 0 to destroy.
 
 Changes to Outputs:
+  + alias                        = "live"
   + cola_cotizaciones_url        = (known after apply)
   + cola_sincronizacion_core_url = (known after apply)
   + dlq_url                      = (known after apply)
@@ -1156,65 +1295,59 @@ Changes to Outputs:
   + lambda_procesador            = "nexoseguros-dev-procesador-cotizaciones"
   + tabla                        = "nexoseguros-dev-cotizaciones"
 module.security.aws_kms_key.datos: Creating...
-module.security.aws_kms_key.datos: Creation complete after 8s [id=d777f262-60b0-4759-b777-9db143993fdc]
+module.security.aws_kms_key.datos: Creation complete after 8s [id=771dcfd6-be3d-4481-8202-cc6c0359f626]
 module.security.aws_kms_alias.datos: Creating...
 module.security.aws_kms_alias.datos: Creation complete after 0s [id=alias/nexoseguros-dev-datos]
-module.serverless.aws_iam_role.api: Creating...
-module.serverless.aws_iam_role.api: Creation complete after 0s [id=nexoseguros-dev-rol-lambda-api]
-module.serverless.aws_cloudwatch_event_bus.cotizaciones: Creating...
-module.serverless.aws_cloudwatch_event_bus.cotizaciones: Creation complete after 1s [id=nexoseguros-dev-cotizaciones]
+module.serverless.aws_sns_topic.alarmas: Creating...
+module.serverless.aws_sns_topic.alarmas: Creation complete after 2s [id=arn:aws:sns:us-east-1:000000000000:nexoseguros-dev-alarmas-serverless]
 module.serverless.aws_iam_role.procesador: Creating...
 module.serverless.aws_iam_role.procesador: Creation complete after 0s [id=nexoseguros-dev-rol-lambda-procesador]
-module.serverless.aws_sqs_queue.cotizaciones_dlq: Creating...
-module.serverless.aws_sqs_queue.cotizaciones_dlq: Still creating... [00m10s elapsed]
-module.serverless.aws_sqs_queue.cotizaciones_dlq: Still creating... [00m20s elapsed]
-module.serverless.aws_sqs_queue.cotizaciones_dlq: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-cotizaciones-dlq]
 module.serverless.aws_cloudwatch_log_group.api: Creating...
-module.serverless.aws_cloudwatch_log_group.api: Creation complete after 1s [id=/aws/lambda/nexoseguros-dev-api-cotizaciones]
-module.serverless.aws_sns_topic.alarmas: Creating...
-module.serverless.aws_sns_topic.alarmas: Creation complete after 0s [id=arn:aws:sns:us-east-1:000000000000:nexoseguros-dev-alarmas-serverless]
+module.serverless.aws_cloudwatch_log_group.api: Creation complete after 0s [id=/aws/lambda/nexoseguros-dev-api-cotizaciones]
 module.serverless.aws_sqs_queue.sincronizacion_core_dlq: Creating...
 module.serverless.aws_sqs_queue.sincronizacion_core_dlq: Still creating... [00m10s elapsed]
 module.serverless.aws_sqs_queue.sincronizacion_core_dlq: Still creating... [00m20s elapsed]
 module.serverless.aws_sqs_queue.sincronizacion_core_dlq: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-sincronizacion-core-dlq]
+module.serverless.aws_iam_role.api: Creating...
+module.serverless.aws_iam_role.api: Creation complete after 0s [id=nexoseguros-dev-rol-lambda-api]
+module.serverless.aws_cloudwatch_event_bus.cotizaciones: Creating...
+module.serverless.aws_cloudwatch_event_bus.cotizaciones: Creation complete after 1s [id=nexoseguros-dev-cotizaciones]
+module.serverless.aws_sqs_queue.cotizaciones_dlq: Creating...
+module.serverless.aws_sqs_queue.cotizaciones_dlq: Still creating... [00m10s elapsed]
+module.serverless.aws_sqs_queue.cotizaciones_dlq: Still creating... [00m20s elapsed]
+module.serverless.aws_sqs_queue.cotizaciones_dlq: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-cotizaciones-dlq]
 module.serverless.aws_cloudwatch_log_group.procesador: Creating...
 module.serverless.aws_cloudwatch_log_group.procesador: Creation complete after 0s [id=/aws/lambda/nexoseguros-dev-procesador-cotizaciones]
-module.serverless.aws_secretsmanager_secret.aseguradoras: Creating...
-module.serverless.aws_secretsmanager_secret.aseguradoras: Creation complete after 1s [id=arn:aws:secretsmanager:us-east-1:000000000000:secret:nexoseguros/dev/aseguradoras-api-SkJNmM]
-module.serverless.aws_dynamodb_table.cotizaciones: Creating...
-module.serverless.aws_dynamodb_table.cotizaciones: Creation complete after 4s [id=nexoseguros-dev-cotizaciones]
-module.serverless.aws_cloudwatch_event_rule.cotizacion_completada: Creating...
-module.serverless.aws_cloudwatch_event_rule.cotizacion_completada: Creation complete after 0s [id=nexoseguros-dev-cotizaciones/nexoseguros-dev-cotizacion-completada]
-module.serverless.aws_sqs_queue.cotizaciones: Creating...
-module.serverless.aws_sqs_queue.cotizaciones: Still creating... [00m10s elapsed]
-module.serverless.aws_sqs_queue.cotizaciones: Still creating... [00m20s elapsed]
-module.serverless.aws_sqs_queue.cotizaciones: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-cotizaciones]
 module.serverless.aws_sqs_queue.sincronizacion_core: Creating...
 module.serverless.aws_sqs_queue.sincronizacion_core: Still creating... [00m10s elapsed]
 module.serverless.aws_sqs_queue.sincronizacion_core: Still creating... [00m20s elapsed]
 module.serverless.aws_sqs_queue.sincronizacion_core: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-sincronizacion-core]
-module.serverless.aws_sqs_queue_redrive_allow_policy.cotizaciones_dlq: Creating...
-module.serverless.aws_sqs_queue_redrive_allow_policy.cotizaciones_dlq: Still creating... [00m10s elapsed]
-module.serverless.aws_sqs_queue_redrive_allow_policy.cotizaciones_dlq: Still creating... [00m20s elapsed]
-module.serverless.aws_sqs_queue_redrive_allow_policy.cotizaciones_dlq: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-cotizaciones-dlq]
-module.serverless.data.aws_iam_policy_document.procesador: Reading...
-module.serverless.data.aws_iam_policy_document.procesador: Read complete after 0s [id=3490083711]
-module.serverless.data.aws_iam_policy_document.api: Reading...
-module.serverless.data.aws_iam_policy_document.api: Read complete after 0s [id=1361265749]
-module.serverless.aws_cloudwatch_event_target.sincronizacion_core: Creating...
-module.serverless.aws_cloudwatch_event_target.sincronizacion_core: Creation complete after 0s [id=nexoseguros-dev-cotizaciones-nexoseguros-dev-cotizacion-completada-sincronizacion-core-ecs]
+module.serverless.aws_cloudwatch_event_rule.cotizacion_completada: Creating...
+module.serverless.aws_cloudwatch_event_rule.cotizacion_completada: Creation complete after 1s [id=nexoseguros-dev-cotizaciones/nexoseguros-dev-cotizacion-completada]
+module.serverless.aws_sqs_queue.cotizaciones: Creating...
+module.serverless.aws_sqs_queue.cotizaciones: Still creating... [00m10s elapsed]
+module.serverless.aws_sqs_queue.cotizaciones: Still creating... [00m20s elapsed]
+module.serverless.aws_sqs_queue.cotizaciones: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-cotizaciones]
+module.serverless.aws_dynamodb_table.cotizaciones: Creating...
+module.serverless.aws_dynamodb_table.cotizaciones: Creation complete after 6s [id=nexoseguros-dev-cotizaciones]
+module.serverless.aws_secretsmanager_secret.aseguradoras: Creating...
+module.serverless.aws_secretsmanager_secret.aseguradoras: Creation complete after 0s [id=arn:aws:secretsmanager:us-east-1:000000000000:secret:nexoseguros/dev/aseguradoras-api-awixAO]
 module.serverless.data.aws_iam_policy_document.ecs_sincronizacion: Reading...
 module.serverless.data.aws_iam_policy_document.ecs_sincronizacion: Read complete after 0s [id=287411427]
+module.serverless.aws_cloudwatch_event_target.sincronizacion_core: Creating...
+module.serverless.aws_cloudwatch_event_target.sincronizacion_core: Creation complete after 0s [id=nexoseguros-dev-cotizaciones-nexoseguros-dev-cotizacion-completada-sincronizacion-core-ecs]
 module.serverless.data.aws_iam_policy_document.sincronizacion_core["principal"]: Reading...
 module.serverless.data.aws_iam_policy_document.sincronizacion_core["principal"]: Read complete after 0s [id=3262836746]
 module.serverless.data.aws_iam_policy_document.sincronizacion_core["dlq"]: Reading...
 module.serverless.data.aws_iam_policy_document.sincronizacion_core["dlq"]: Read complete after 0s [id=2986429339]
-aws_secretsmanager_secret_version.aseguradoras_prueba: Creating...
-aws_secretsmanager_secret_version.aseguradoras_prueba: Creation complete after 0s [id=arn:aws:secretsmanager:us-east-1:000000000000:secret:nexoseguros/dev/aseguradoras-api-SkJNmM|terraform-20261201221951339500000002]
-module.serverless.aws_iam_role_policy.procesador: Creating...
-module.serverless.aws_iam_role_policy.procesador: Creation complete after 0s [id=nexoseguros-dev-rol-lambda-procesador:minimo-privilegio]
-module.serverless.aws_iam_role_policy.api: Creating...
-module.serverless.aws_iam_role_policy.api: Creation complete after 0s [id=nexoseguros-dev-rol-lambda-api:minimo-privilegio]
+module.serverless.aws_sqs_queue_redrive_allow_policy.cotizaciones_dlq: Creating...
+module.serverless.aws_sqs_queue_redrive_allow_policy.cotizaciones_dlq: Still creating... [00m10s elapsed]
+module.serverless.aws_sqs_queue_redrive_allow_policy.cotizaciones_dlq: Still creating... [00m20s elapsed]
+module.serverless.aws_sqs_queue_redrive_allow_policy.cotizaciones_dlq: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-cotizaciones-dlq]
+module.serverless.data.aws_iam_policy_document.api: Reading...
+module.serverless.data.aws_iam_policy_document.api: Read complete after 0s [id=2188026115]
+module.serverless.data.aws_iam_policy_document.procesador: Reading...
+module.serverless.data.aws_iam_policy_document.procesador: Read complete after 0s [id=1533164703]
 module.serverless.aws_sqs_queue_policy.sincronizacion_core: Creating...
 module.serverless.aws_sqs_queue_policy.sincronizacion_core: Still creating... [00m10s elapsed]
 module.serverless.aws_sqs_queue_policy.sincronizacion_core: Still creating... [00m20s elapsed]
@@ -1223,29 +1356,48 @@ module.serverless.aws_sqs_queue_policy.sincronizacion_core_dlq: Creating...
 module.serverless.aws_sqs_queue_policy.sincronizacion_core_dlq: Still creating... [00m10s elapsed]
 module.serverless.aws_sqs_queue_policy.sincronizacion_core_dlq: Still creating... [00m20s elapsed]
 module.serverless.aws_sqs_queue_policy.sincronizacion_core_dlq: Creation complete after 25s [id=http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-sincronizacion-core-dlq]
-module.serverless.aws_lambda_function.procesador: Creating...
-module.serverless.aws_lambda_function.procesador: Creation complete after 7s [id=nexoseguros-dev-procesador-cotizaciones]
+module.serverless.aws_iam_role_policy.api: Creating...
+module.serverless.aws_iam_role_policy.api: Creation complete after 0s [id=nexoseguros-dev-rol-lambda-api:minimo-privilegio]
+module.serverless.aws_iam_role_policy.procesador: Creating...
+module.serverless.aws_iam_role_policy.procesador: Creation complete after 0s [id=nexoseguros-dev-rol-lambda-procesador:minimo-privilegio]
+aws_secretsmanager_secret_version.aseguradoras_prueba: Creating...
+aws_secretsmanager_secret_version.aseguradoras_prueba: Creation complete after 0s [id=arn:aws:secretsmanager:us-east-1:000000000000:secret:nexoseguros/dev/aseguradoras-api-awixAO|terraform-20261204044557029800000002]
 module.serverless.aws_lambda_function.api: Creating...
-module.serverless.aws_lambda_function.api: Creation complete after 5s [id=nexoseguros-dev-api-cotizaciones]
-module.serverless.aws_lambda_event_source_mapping.procesador: Creating...
-module.serverless.aws_lambda_event_source_mapping.procesador: Creation complete after 0s [id=25483af0-a324-4a81-81e6-2b697e806f5a]
+module.serverless.aws_lambda_function.api: Creation complete after 7s [id=nexoseguros-dev-api-cotizaciones]
+module.serverless.aws_lambda_function.procesador: Creating...
+module.serverless.aws_lambda_function.procesador: Creation complete after 5s [id=nexoseguros-dev-procesador-cotizaciones]
+module.serverless.aws_lambda_alias.api_live: Creating...
+module.serverless.aws_lambda_alias.api_live: Creation complete after 0s [id=arn:aws:lambda:us-east-1:000000000000:function:nexoseguros-dev-api-cotizaciones:live]
+module.serverless.aws_cloudwatch_metric_alarm.procesador_duracion_p99: Creating...
+module.serverless.aws_cloudwatch_metric_alarm.procesador_duracion_p99: Creation complete after 0s [id=nexoseguros-dev-procesador-duracion-p99]
+module.serverless.aws_lambda_alias.procesador_live: Creating...
+module.serverless.aws_lambda_alias.procesador_live: Creation complete after 0s [id=arn:aws:lambda:us-east-1:000000000000:function:nexoseguros-dev-procesador-cotizaciones:live]
 module.serverless.aws_cloudwatch_dashboard.serverless: Creating...
 module.serverless.aws_cloudwatch_dashboard.serverless: Creation complete after 0s [id=nexoseguros-dev-cotizaciones-serverless]
-module.serverless.aws_cloudwatch_metric_alarm.serverless["cotizaciones-fallidas"]: Creating...
-module.serverless.aws_cloudwatch_metric_alarm.serverless["cotizaciones-fallidas"]: Creation complete after 0s [id=nexoseguros-dev-cotizaciones-fallidas]
+module.serverless.aws_lambda_event_source_mapping.procesador: Creating...
+module.serverless.aws_lambda_event_source_mapping.procesador: Creation complete after 0s [id=1648baa4-b087-465a-ac11-d24fd727f121]
+module.serverless.aws_cloudwatch_metric_alarm.canary["api-duracion-p99"]: Creating...
+module.serverless.aws_cloudwatch_metric_alarm.canary["api-duracion-p99"]: Creation complete after 0s [id=nexoseguros-dev-canary-api-duracion-p99]
+module.serverless.aws_cloudwatch_metric_alarm.canary["api-errores"]: Creating...
+module.serverless.aws_cloudwatch_metric_alarm.canary["api-errores"]: Creation complete after 0s [id=nexoseguros-dev-canary-api-errores]
+module.serverless.aws_cloudwatch_metric_alarm.canary["procesador-errores"]: Creating...
+module.serverless.aws_cloudwatch_metric_alarm.canary["procesador-errores"]: Creation complete after 0s [id=nexoseguros-dev-canary-procesador-errores]
 module.serverless.aws_cloudwatch_metric_alarm.serverless["dlq-con-mensajes"]: Creating...
 module.serverless.aws_cloudwatch_metric_alarm.serverless["dlq-con-mensajes"]: Creation complete after 0s [id=nexoseguros-dev-dlq-con-mensajes]
+module.serverless.aws_cloudwatch_metric_alarm.serverless["cotizaciones-fallidas"]: Creating...
+module.serverless.aws_cloudwatch_metric_alarm.serverless["cotizaciones-fallidas"]: Creation complete after 0s [id=nexoseguros-dev-cotizaciones-fallidas]
+module.serverless.aws_cloudwatch_metric_alarm.serverless["cola-atrasada"]: Creating...
+module.serverless.aws_cloudwatch_metric_alarm.serverless["cola-atrasada"]: Creation complete after 0s [id=nexoseguros-dev-cola-atrasada]
 module.serverless.aws_cloudwatch_metric_alarm.serverless["lambda-api-throttles"]: Creating...
 module.serverless.aws_cloudwatch_metric_alarm.serverless["lambda-api-throttles"]: Creation complete after 0s [id=nexoseguros-dev-lambda-api-throttles]
 module.serverless.aws_cloudwatch_metric_alarm.serverless["procesador-errores"]: Creating...
 module.serverless.aws_cloudwatch_metric_alarm.serverless["procesador-errores"]: Creation complete after 0s [id=nexoseguros-dev-procesador-errores]
-module.serverless.aws_cloudwatch_metric_alarm.serverless["cola-atrasada"]: Creating...
-module.serverless.aws_cloudwatch_metric_alarm.serverless["cola-atrasada"]: Creation complete after 0s [id=nexoseguros-dev-cola-atrasada]
 
-Apply complete! Resources: 31 added, 0 changed, 0 destroyed.
+Apply complete! Resources: 37 added, 0 changed, 0 destroyed.
 
 Outputs:
 
+alias = "live"
 cola_cotizaciones_url = "http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-cotizaciones"
 cola_sincronizacion_core_url = "http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-sincronizacion-core"
 dlq_url = "http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/nexoseguros-dev-cotizaciones-dlq"

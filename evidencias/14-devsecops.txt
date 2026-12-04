@@ -1,0 +1,31 @@
+$ docker run zricethezav/gitleaks:v8.21.2 detect --source . --redact
+2 commits scanned.
+no leaks found
+
+$ docker run aquasec/trivy:0.58.1 fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
+Number of language-specific files	num=1
+(exit code 0: sin vulnerabilidades HIGH/CRITICAL)
+
+$ docker run bridgecrew/checkov:3 --config-file infra/.checkov.yaml -d infra
+terraform scan results:
+Passed checks: 267, Failed checks: 0, Skipped checks: 0
+(exit code 0; 17 excepciones justificadas en infra/.checkov.yaml)
+
+$ node --test "infra/tests/*.test.mjs"   # mínimo privilegio, HA, canary y secretos sobre los planes
+✔ Multi-AZ: en prod RDS es Multi-AZ, hay un NAT por zona y las subredes cubren dos AZ
+✔ Replicación de datos: DynamoDB Global Table y respaldos de RDS en la región DR (prod)
+✔ Datos: RDS cifrado, privado, solo TLS y con contraseña administrada por Secrets Manager
+✔ Red: el ALB solo admite CloudFront y las tareas ECS solo admiten al ALB
+✔ Mínimo privilegio (ECS): el rol de ejecución solo lee SU secreto y el de tarea no trae permisos propios
+✔ IAM: ninguna política usa acciones comodín (servicio:* o *)
+✔ IAM: el recurso "*" solo aparece donde AWS no permite restringirlo
+✔ IAM: la Lambda API solo encola (no lee ni borra mensajes) y no hace Scan/DeleteItem
+✔ IAM: el procesador no puede crear solicitudes ni encolar (separación de funciones)
+✔ IAM: todo uso de la llave KMS está condicionado por kms:ViaService
+✔ IAM: la cola de sincronización solo acepta mensajes de la regla de EventBridge
+✔ Secretos: Terraform no crea versiones de secreto (el valor nunca entra al estado)
+✔ Secretos: las variables de entorno de las Lambdas no contienen credenciales
+✔ Red: ninguna subred privada asigna IP pública y el SG del procesador no tiene ingreso
+✔ Integración: el procesador usa las subredes privadas de aplicación del módulo network
+ℹ pass 24
+ℹ fail 0

@@ -22,3 +22,7 @@ output "dlq_url" {
 output "cola_sincronizacion_core_url" {
   value = module.serverless.cola_sincronizacion_core_url
 }
+
+output "alias" {
+  value = module.serverless.alias_api
+}

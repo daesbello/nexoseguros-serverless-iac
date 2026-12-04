@@ -1,14 +1,18 @@
 // Archivo: infra/tests/politicas.test.mjs
 // "Policy as code": reglas de seguridad y gobierno verificadas sobre el plan de
 // Terraform en JSON (generado por scripts/plan-offline.ps1, sin conectarse a AWS).
-// Uso: node --test "infra/tests/*.test.mjs"   (requiere infra/.offline/plan.json)
+// Uso: node --test "infra/tests/*.test.mjs"
+// (requiere infra/.offline/plan-dev.json y plan-prod.json: ./scripts/plan-offline.ps1 -Ambiente dev|prod)
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const plan = JSON.parse(readFileSync(new URL('../.offline/plan.json', import.meta.url), 'utf8').replace(/^﻿/, ''));
+const leer = (amb) => JSON.parse(readFileSync(new URL(`../.offline/plan-${amb}.json`, import.meta.url), 'utf8').replace(/^\uFEFF/, ''));
+const plan = leer('dev');
+const planProd = leer('prod');
 const config = plan.configuration.root_module.module_calls.serverless.module.resources;
+const configCompute = plan.configuration.root_module.module_calls.compute.module.resources;
 const cambios = plan.resource_changes.filter((r) => r.change.actions.includes('create'));
 const porTipo = (tipo) => cambios.filter((r) => r.type === tipo);
 const politica = (nombre) =>
@@ -110,9 +114,9 @@ test('Gobierno: todos los recursos etiquetables llevan Proyecto, Ambiente y Gest
   }
 });
 
-test('Plan: crea exactamente los 70 recursos esperados y no destruye nada', () => {
+test('Plan: dev crea los 114 recursos esperados y no destruye nada', () => {
   const crear = plan.resource_changes.filter((r) => r.mode === 'managed' && r.change.actions.includes('create'));
   const destruir = plan.resource_changes.filter((r) => r.change.actions.includes('delete'));
-  assert.equal(crear.length, 70);
+  assert.equal(crear.length, 114);
   assert.equal(destruir.length, 0);
 });

@@ -36,7 +36,7 @@ const anotar = (n, escenario, esperado, obtenido) =>
   resumen.push({ n, escenario, esperado: String(esperado), obtenido: String(obtenido), ok: String(esperado) === String(obtenido) ? 'OK' : 'FALLA' });
 
 async function invocarApi(evento) {
-  const r = await lambda.send(new InvokeCommand({ FunctionName: v('lambda_api'), Payload: Buffer.from(JSON.stringify(evento)) }));
+  const r = await lambda.send(new InvokeCommand({ FunctionName: v('lambda_api'), Qualifier: 'live', Payload: Buffer.from(JSON.stringify(evento)) }));
   return JSON.parse(Buffer.from(r.Payload).toString());
 }
 const post = (cuerpo, clave, sub = 'cliente-001') =>
@@ -104,7 +104,9 @@ anotar(7, 'Arrendamiento con 422 de CARIBE -> COTIZADA_PARCIAL', 'COTIZADA_PARCI
 
 // 8. Evento de dominio entregado por EventBridge a la cola que consume ECS
 const eventos = [];
-for (let i = 0; i < 6 && eventos.length < 2; i++) {
+// Se lee hasta encontrar los eventos de ESTA corrida (puede haber otros, p. ej. del tráfico sintético del canary)
+const esPropio = (e) => e['detail-type'] === 'CotizacionCompletada' && [rad1, rad6].includes(e.detail?.radicado);
+for (let i = 0; i < 15 && eventos.filter(esPropio).length < 2; i++) {
   const m = await sqs.send(new ReceiveMessageCommand({ QueueUrl: v('cola_sincronizacion_core_url'), MaxNumberOfMessages: 10, WaitTimeSeconds: 5 }));
   for (const x of m.Messages ?? []) eventos.push(JSON.parse(x.Body));
 }

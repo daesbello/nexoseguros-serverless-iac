@@ -14,3 +14,7 @@ output "cola_sincronizacion_core_url" {
 output "cognito_spa_client_id" {
   value = module.serverless.cognito_spa_client_id
 }
+
+output "alb_dns" {
+  value = module.compute.alb_dns
+}

@@ -1,0 +1,18 @@
+# Escaneo y actualización continua de dependencias (DevSecOps).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /localstack
+    schedule:
+      interval: weekly
+    groups:
+      aws-sdk:
+        patterns: ["@aws-sdk/*"]
+  - package-ecosystem: terraform
+    directories: ["/infra/environments/dev", "/infra/environments/prod", "/infra/environments/localstack"]
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,41 @@
+{
+  "funcion": "nexoseguros-dev-api-cotizaciones",
+  "alias": "live",
+  "pasos": [
+    {
+      "peso": 10,
+      "estable": {
+        "n": 54,
+        "errores": 0,
+        "tasaError": 0,
+        "p50": 137.39739999999983,
+        "p95": 476.3404999999999,
+        "p99": 536.9200000000001
+      },
+      "canary": {
+        "n": 6,
+        "errores": 3,
+        "tasaError": 0.5,
+        "p50": 104.04660000000058,
+        "p95": 3382.3104999999996,
+        "p99": 3382.3104999999996
+      },
+      "limiteP95": 714.5107499999999,
+      "decision": "ROLLBACK: tasa de error del canary 50.0 % > 2 %"
+    }
+  ],
+  "peticionesPorPaso": 40,
+  "umbralError": 0.02,
+  "factorP95": 1.5,
+  "margenP95Ms": 150,
+  "minMuestras": 5,
+  "etiqueta": "simulacro-rollback",
+  "endpoint": "http://localhost:4566",
+  "estable": "2",
+  "candidata": "3",
+  "inicio": "2026-12-04T04:51:47.397Z",
+  "resultado": "ROLLBACK",
+  "motivo": "tasa de error del canary 50.0 % > 2 %",
+  "fin": "2026-12-04T04:51:55.301Z",
+  "aliasFinal": "2"
+}

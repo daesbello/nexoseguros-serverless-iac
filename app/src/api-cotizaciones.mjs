@@ -13,6 +13,7 @@ import {
   huella,
   TAMANO_MAXIMO_BYTES,
 } from './lib/validacion.mjs';
+import { continuar } from './lib/trazabilidad.mjs';
 
 const GRUPO_ASESORES = 'asesores';
 
@@ -28,14 +29,24 @@ export function crearHandlerApi({
   reloj = () => new Date(),
   nuevoRadicado = generarRadicado,
   salidaLog,
+  version = '$LATEST',
+  // Solo para pruebas de despliegue: fracción de peticiones que fallan a propósito
+  // para demostrar que el canary detecta la regresión y hace rollback. En prod es 0
+  // (Terraform lo valida).
+  tasaFalloInyectada = 0,
+  aleatorio = Math.random,
 }) {
   return async function handler(event, context = {}) {
+    const traza = continuar(header(event, 'traceparent'));
     const log = crearLogger(
-      { ambiente, funcion: 'api-cotizaciones', request_id: context.awsRequestId },
+      { ambiente, funcion: 'api-cotizaciones', version, request_id: context.awsRequestId, trace_id: traza.traceId, span_id: traza.spanId },
       salidaLog,
     );
     const inicio = Date.now();
     try {
+      if (tasaFalloInyectada > 0 && aleatorio() < tasaFalloInyectada) {
+        throw new Error('Falla inyectada (prueba de despliegue canary)');
+      }
       // Defensa en profundidad: API Gateway ya validó el JWT (Cognito), pero la
       // función vuelve a exigir la identidad antes de tocar datos.
       const claims = event.requestContext?.authorizer?.jwt?.claims;
@@ -43,11 +54,12 @@ export function crearHandlerApi({
 
       const ruta = event.routeKey;
       let resp;
-      if (ruta === 'POST /v2/cotizaciones') resp = await crear(event, claims, log);
+      if (ruta === 'POST /v2/cotizaciones') resp = await crear(event, claims, log, traza);
       else if (ruta === 'GET /v2/cotizaciones/{radicado}') resp = await consultar(event, claims, log);
       else resp = responder(404, { error: 'Ruta no encontrada' });
 
       log.info('peticion_atendida', { ruta, status: resp.statusCode, duracion_ms: Date.now() - inicio });
+      resp.headers.traceparent = traza.traceparent; // el cliente puede citar la traza en soporte
       return resp;
     } catch (err) {
       // Error inesperado: se registra con detalle, pero al cliente solo se le
@@ -58,7 +70,7 @@ export function crearHandlerApi({
     }
   };
 
-  async function crear(event, claims, log) {
+  async function crear(event, claims, log, traza) {
     const clave = header(event, 'idempotency-key');
     if (!validarIdempotencyKey(clave)) {
       return responder(400, { error: 'Encabezado Idempotency-Key (UUID) obligatorio' });
@@ -103,20 +115,20 @@ export function crearHandlerApi({
       const rlog = log.hijo({ correlation_id: previa.radicado });
       // Reintento legítimo. Si el primer intento guardó la solicitud pero falló
       // al encolar, se vuelve a encolar (el procesador es idempotente).
-      if (!previa.encolado) await encolar(previa.radicado, previa.solicitud ?? cuerpo, rlog);
+      if (!previa.encolado) await encolar(previa.radicado, previa.solicitud ?? cuerpo, rlog, traza);
       rlog.info('respuesta_idempotente', { reencolada: !previa.encolado });
       return responder(202, cuerpoAceptado(previa.radicado), { 'Idempotent-Replayed': 'true' });
     }
 
     const rlog = log.hijo({ correlation_id: radicado });
-    await encolar(radicado, cuerpo, rlog);
+    await encolar(radicado, cuerpo, rlog, traza);
     rlog.info('cotizacion_recibida', { ramo: cuerpo.ramo });
     rlog.metrica('CotizacionesRecibidas', 1, 'Count', { Ramo: cuerpo.ramo });
     return responder(202, cuerpoAceptado(radicado));
   }
 
-  async function encolar(radicado, solicitud, log) {
-    await cola.enviar({ radicado, ramo: solicitud.ramo, solicitud, version: 1 });
+  async function encolar(radicado, solicitud, log, traza) {
+    await cola.enviar({ radicado, ramo: solicitud.ramo, solicitud, version: 1, traceparent: traza.traceparent });
     await repo.marcarEncolado(radicado);
     log.info('mensaje_encolado', { cola: 'cotizaciones' });
   }
@@ -172,7 +184,12 @@ let handlerAws;
 export const handler = async (event, context) => {
   if (!handlerAws) {
     const { crearAdaptadoresApi } = await import('./lib/aws.mjs');
-    handlerAws = crearHandlerApi({ ...(await crearAdaptadoresApi()), ambiente: process.env.AMBIENTE });
+    handlerAws = crearHandlerApi({
+      ...(await crearAdaptadoresApi()),
+      ambiente: process.env.AMBIENTE,
+      version: process.env.AWS_LAMBDA_FUNCTION_VERSION,
+      tasaFalloInyectada: Number(process.env.INYECCION_FALLOS_TASA ?? 0),
+    });
   }
   return handlerAws(event, context);
 };

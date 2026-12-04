@@ -1,0 +1,6 @@
+DESPLIEGUE CANARY | nexoseguros-dev-api-cotizaciones:live | estable v2 -> candidata v3 | LocalStack (staging)
+Criterios: error canary <= 2 %; p95 canary <= max(1.5 x p95 estable, p95 estable + 150 ms); >= 5 muestras
+Paso | peso | v.estable n  err  p95 ms | v.canary n  err  p95 ms  p99 ms | decisión
+   1 |  10 % |         54    0   476   |         6    3  3382    3382 | ROLLBACK: tasa de error del canary 50.0 % > 2 %
+ROLLBACK COMPLETADO: live vuelve al 100 % en v2. Motivo: tasa de error del canary 50.0 % > 2 %
+Estado final del alias: v2 {}

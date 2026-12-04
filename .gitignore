@@ -19,3 +19,10 @@ infra/.offline/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Builds del pipeline
+app/dist/
+build-a/
+build-b/
+dist/
+sbom.cdx.json

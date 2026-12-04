@@ -1,11 +1,15 @@
-# NexoSeguros: arquitectura serverless y orientada a eventos con Terraform
+# NexoSeguros: plataforma cloud con Terraform, serverless y despliegue continuo
 
 [![CI](https://github.com/daesbello/nexoseguros-serverless-iac/actions/workflows/ci.yml/badge.svg)](https://github.com/daesbello/nexoseguros-serverless-iac/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/Terraform-1.17-7B42BC?logo=terraform)
 ![AWS](https://img.shields.io/badge/AWS-Lambda%20%7C%20SQS%20%7C%20DynamoDB%20%7C%20EventBridge-FF9900?logo=amazonaws)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs)
 
-Proyecto académico del curso **Infraestructura Cloud como Código** (Politécnico Grancolombiano), Unidad 3, Entrega 2: *Implementación de arquitectura Serverless y Event-Driven*.
+Proyecto integrador académico del curso **Infraestructura Cloud como Código** (Politécnico Grancolombiano):
+
+- **Entrega 1:** infraestructura base. Red multi-AZ, ECS Fargate y RDS.
+- **Entrega 2:** flujo *serverless* orientado a eventos. Se conserva con la etiqueta [`entrega-2`](https://github.com/daesbello/nexoseguros-serverless-iac/tree/entrega-2).
+- **Entrega final:** automatización CI/CD, *canary* con rollback automático, alta disponibilidad multi-AZ y multirregión, SLO con p95/p99 y DevSecOps.
 
 Continúa la infraestructura de la Entrega 1 de la agencia **ficticia** NexoSeguros Agencia de Seguros S. A. S.: VPC multi-AZ, CloudFront + WAF, ECS Fargate y RDS PostgreSQL. En esta entrega la cotización de seguros (RF-02) pasa a un flujo asíncrono: **API Gateway → Lambda → SQS (+DLQ) → Lambda → DynamoDB → EventBridge → ECS/RDS**, todo declarado en Terraform.
 
@@ -41,9 +45,25 @@ docs/                         Arquitectura, pruebas, LocalStack, decisiones (ADR
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Flujo, componentes, integración con la Entrega 1, resiliencia, seguridad y costos |
 | [docs/PRUEBAS.md](docs/PRUEBAS.md) | Los 6 niveles de evidencia funcional, resultados y alcance |
 | [docs/LOCALSTACK.md](docs/LOCALSTACK.md) | Cómo correr la integración en AWS local y los problemas encontrados |
-| [docs/DECISIONES.md](docs/DECISIONES.md) | Registro de decisiones de arquitectura (ADR) |
+| [docs/CICD.md](docs/CICD.md) | Pipeline CI/CD, estrategia canary/rolling, DevSecOps |
+| [docs/DECISIONES.md](docs/DECISIONES.md) | Registro de decisiones de arquitectura (ADR-01 a ADR-14) |
 
-## Resultados
+## Resultados (entrega final)
+
+| Nivel | Resultado |
+|---|---|
+| Pipeline CI/CD (6 etapas, GitHub Actions) | Seguridad → pruebas → build reproducible → staging → producción |
+| Terraform: `validate` en 3 ambientes y plan sin conexión | dev **114** recursos, prod **122** |
+| `terraform test` (serverless + compute) | **19/19** |
+| Reglas de seguridad, HA y canary sobre los planes | **24/24** |
+| Checkov (excepciones justificadas en `.checkov.yaml`) | **267 aprobados, 0 fallidos** |
+| Gitleaks / Trivy (HIGH/CRITICAL) | Sin secretos / sin vulnerabilidades |
+| Pruebas unitarias de las Lambdas | **39/39** |
+| Staging en LocalStack: canary 10→50→100 %, e2e, carga y SLO | Promovida; **14/14**; 0 errores |
+| Simulacro: versión con 30 % de fallos | **Rollback automático** en el paso del 10 % |
+| Build reproducible | SHA-256 idéntico entre builds |
+
+### Resultados de la Entrega 2
 
 | Nivel | Resultado |
 |---|---|

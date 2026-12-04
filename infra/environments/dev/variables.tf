@@ -36,7 +36,21 @@ variable "correo_alertas" {
   default = ""
 }
 
-variable "ecs_task_role_name" {
-  type    = string
-  default = ""
+
+variable "imagen_backend" {
+  description = "Imagen del backend en ECR fijada por digest (la define el pipeline)"
+  type        = string
+  default     = "public.ecr.aws/docker/library/nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+}
+
+variable "version_artefacto" {
+  description = "Commit SHA del build (lo pasa el pipeline)"
+  type        = string
+  default     = "local"
+}
+
+variable "ruta_artefacto" {
+  description = "Ruta del zip reproducible que construye el pipeline (vacío = empaquetar app/src)"
+  type        = string
+  default     = ""
 }

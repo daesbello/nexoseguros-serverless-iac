@@ -112,3 +112,69 @@ variable "timeout_procesador" {
   type        = number
   default     = 20
 }
+
+variable "version_artefacto" {
+  description = "Identificador del build (commit SHA). Cambiarlo publica una versión nueva de las Lambdas"
+  type        = string
+  default     = "local"
+}
+
+variable "api_tasa_fallo_inyectada" {
+  description = "Fracción de peticiones que fallan a propósito (solo pruebas de canary/rollback)"
+  type        = number
+  default     = 0
+  validation {
+    condition     = var.api_tasa_fallo_inyectada >= 0 && var.api_tasa_fallo_inyectada <= 1
+    error_message = "La tasa de fallo inyectada debe estar entre 0 y 1."
+  }
+  validation {
+    condition     = var.environment != "prod" || var.api_tasa_fallo_inyectada == 0
+    error_message = "En producción no se permite inyectar fallos."
+  }
+}
+
+variable "configuracion_canary" {
+  description = "Configuración de CodeDeploy para Lambda (canary o lineal)"
+  type        = string
+  default     = "CodeDeployDefault.LambdaCanary10Percent5Minutes"
+  validation {
+    condition     = can(regex("^CodeDeployDefault[.]Lambda(Canary|Linear|AllAtOnce)", var.configuracion_canary))
+    error_message = "Debe ser una configuración CodeDeployDefault.Lambda*."
+  }
+}
+
+variable "concurrencia_aprovisionada_min" {
+  description = "Piso de concurrencia aprovisionada de la API (0 = sin concurrencia aprovisionada)"
+  type        = number
+  default     = 0
+}
+
+variable "concurrencia_aprovisionada_max" {
+  description = "Techo de concurrencia aprovisionada de la API (0 = desactivada)"
+  type        = number
+  default     = 0
+}
+
+variable "region_dr" {
+  description = "Región de recuperación ante desastres para la réplica de DynamoDB (vacío = sin réplica)"
+  type        = string
+  default     = ""
+}
+
+variable "kms_key_arn_dr" {
+  description = "Llave KMS en la región DR para cifrar la réplica"
+  type        = string
+  default     = null
+}
+
+variable "slo_disponibilidad" {
+  description = "SLO de disponibilidad de la API (fracción). Define el presupuesto de error de las alarmas burn-rate"
+  type        = number
+  default     = 0.999
+}
+
+variable "ruta_artefacto" {
+  description = "Zip reproducible construido por el pipeline (vacío = empaquetar app/src localmente)"
+  type        = string
+  default     = ""
+}
